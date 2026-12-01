@@ -48,11 +48,7 @@ public class Controlador implements IControladorRemoto {
 
 	private void manejarEventoSinPayload(Evento evento) throws RemoteException {
 		System.out.println("evento: " + evento + ", controlador del jugador " + this.idJugador);
-		switch ((Evento) evento) {
-			default:
-
-				break;
-
+		switch (evento) {
 			case DESCARTAR_O_CERRAR:
 				if (this.esMiTurno()) {
 					vista.descartarOCerrar();
@@ -77,17 +73,16 @@ public class Controlador implements IControladorRemoto {
 				this.vista.esperarNuevaRonda();
 				// no se refrescan mano y pila: la ronda ya terminó
 				break;
+
+			default:
+				break;
 		}
 	}
 
 	private void manejarEventoConPayload(EventoConPayload eventoConPayload) throws RemoteException {
 		Evento evento = eventoConPayload.getEvento();
 		System.out.println("evento: " + evento + ", controlador del jugador " + this.idJugador);
-		switch ((Evento) evento) {
-			default:
-
-				break;
-
+		switch (evento) {
 			case GANASTE:
 				int idGanador = eventoConPayload.getDatoNumerico();
 				if (idGanador == this.idJugador) {
@@ -99,7 +94,7 @@ public class Controlador implements IControladorRemoto {
 				// vuelven a esperar que los jugadores estén listos
 				this.eliminado = false;
 				vista.esperarNuevaPartida();
-				return;
+				break;
 
 			case PERDISTE:
 				int idPerdedor = eventoConPayload.getDatoNumerico();
@@ -109,9 +104,11 @@ public class Controlador implements IControladorRemoto {
 				} else {
 					vista.jugadorPerdio(this.getNombreDelEvento(eventoConPayload));
 				}
-				return;
-		}
+				break;
 
+			default:
+				break;
+		}
 	}
 
 	/**

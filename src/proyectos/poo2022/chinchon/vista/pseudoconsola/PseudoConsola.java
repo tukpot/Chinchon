@@ -137,11 +137,7 @@ public class PseudoConsola extends VistaBase {
 			return;
 		}
 
-		switch ((EstadoPrograma) this.estadoActual) {
-			default:
-				mostrarMenu(false, true);
-				break;
-
+		switch (this.estadoActual) {
 			case ESPERANDO_LISTO_PARA_JUGAR:
 				this.cambiarListoParaJugar(inputConsola());
 				break;
@@ -154,13 +150,11 @@ public class PseudoConsola extends VistaBase {
 				this.eligiendoMazoOPila(inputConsola());
 				break;
 
-			case ESPERANDO_TURNO:
-				println("Está jugando el jugador [" + this.getNombreJugadorActual() + "].");
-				println("Por favor, espere su turno.");
-				// Esto se vuelve a escribir por el clear que se hace de forma incondicional
+			default:
+				// esperando turno, ganó o perdió: se vuelve a mostrar dónde está
+				mostrarMenu(false, false);
 				break;
 		}
-
 	}
 
 	private void elegirDescarte(String cartaDescartar) throws RemoteException {
@@ -196,7 +190,7 @@ public class PseudoConsola extends VistaBase {
 
 	private void cambiarListoParaJugar(String opcion) throws RemoteException {
 		this.clear();
-		switch ((String) opcion) {
+		switch (opcion) {
 			case "1":
 				this.println("Usted está listo para jugar.");
 				this.setListoParaJugar(true);

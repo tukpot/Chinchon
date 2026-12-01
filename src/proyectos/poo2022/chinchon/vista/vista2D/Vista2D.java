@@ -180,11 +180,7 @@ public class Vista2D extends VistaBase {
 
 	private void botonAccionPresionado() throws RemoteException {
 		// dependiendo de el estado actual del programa, hace cosas distintas
-		switch ((EstadoPrograma) this.estadoActual) {
-			default:
-
-				break;
-
+		switch (this.estadoActual) {
 			case ESPERANDO_LISTO_PARA_JUGAR:
 				this.setListoParaJugar(true);
 				break;
@@ -193,6 +189,8 @@ public class Vista2D extends VistaBase {
 				this.terminarRonda();
 				break;
 
+			default:
+				break;
 		}
 	}
 
