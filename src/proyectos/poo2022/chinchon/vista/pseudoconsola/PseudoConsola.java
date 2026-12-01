@@ -21,7 +21,9 @@ public class PseudoConsola extends VistaBase {
 	 */
 	private static final long serialVersionUID = 1L;
 	private static final String TITULO = "Chinchón (consola)";
-	private JPanel contentPane;
+	private static final int SEPARACION = 10;
+	private static final int ANCHO_COLUMNA_DERECHA = 149;
+
 	private JTextField edit_input;
 	private JTextArea memo_display;
 	private JButton butt_enter;
@@ -31,45 +33,43 @@ public class PseudoConsola extends VistaBase {
 
 	public PseudoConsola(Controlador controlador) {
 		super(controlador);
-		setFont(new Font("Monospaced", Font.PLAIN, 12));
 		setTitle(TITULO);
 		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 		setBounds(100, 100, 733, 424);
-		contentPane = new JPanel();
-		contentPane.setBorder(new EmptyBorder(5, 5, 5, 5));
 
+		// pantalla de mensajes al centro, mano y pila a la derecha y la barra de
+		// comandos abajo
+		JPanel contentPane = new JPanel(new BorderLayout(SEPARACION, SEPARACION));
+		contentPane.setBorder(new EmptyBorder(SEPARACION, SEPARACION, SEPARACION, SEPARACION));
 		setContentPane(contentPane);
-		contentPane.setLayout(null);
-
-		JScrollPane scrollPane = new JScrollPane();
-		scrollPane.setBounds(10, 10, 540, 319);
-		contentPane.add(scrollPane);
 
 		this.memo_display = new JTextArea();
-		scrollPane.setViewportView(memo_display);
 		memo_display.setEditable(false);
 		memo_display.setFont(new Font("Monospaced", Font.PLAIN, 16));
+		contentPane.add(new JScrollPane(memo_display), BorderLayout.CENTER);
+
+		display_mano_y_pila = new JTextArea();
+		display_mano_y_pila.setFont(new Font("Monospaced", Font.PLAIN, 14));
+		display_mano_y_pila.setEditable(false);
+		display_mano_y_pila.setLineWrap(true);
+		display_mano_y_pila.setPreferredSize(new Dimension(ANCHO_COLUMNA_DERECHA, 0));
+		contentPane.add(display_mano_y_pila, BorderLayout.EAST);
+
+		JPanel barraComandos = new JPanel(new BorderLayout(SEPARACION, 0));
+		contentPane.add(barraComandos, BorderLayout.SOUTH);
 
 		this.edit_input = new JTextField();
 		edit_input.setFont(new Font("Monospaced", Font.PLAIN, 16));
-		edit_input.setBounds(10, 339, 540, 38);
-		contentPane.add(edit_input);
 		edit_input.setColumns(10);
+		barraComandos.add(edit_input, BorderLayout.CENTER);
 
 		this.butt_enter = new JButton("Enter");
+		butt_enter.setPreferredSize(new Dimension(ANCHO_COLUMNA_DERECHA, 38));
 		butt_enter.addActionListener(e -> {
 			ejecutarAccionRemota(this::enterPresionado);
 			limpiarBarraComandos();
 		});
-		butt_enter.setBounds(560, 339, 149, 38);
-		contentPane.add(butt_enter);
-
-		display_mano_y_pila = new JTextArea();
-		display_mano_y_pila.setFont(new Font("Monospaced", Font.PLAIN, 14));
-		display_mano_y_pila.setBounds(560, 10, 149, 319);
-		contentPane.add(display_mano_y_pila);
-		display_mano_y_pila.setEditable(false);
-		display_mano_y_pila.setLineWrap(true);
+		barraComandos.add(butt_enter, BorderLayout.EAST);
 	}
 
 	@Override
