@@ -40,9 +40,7 @@ public class Controlador implements IControladorRemoto {
 		if (arg1 instanceof Evento) {
 			Evento evento = (Evento) arg1;
 			this.manejarEventoSinPayload(evento);
-
 		}
-		vista.actualizarManoYPila();
 	}
 
 	private void manejarEventoSinPayload(Evento evento) throws RemoteException {
@@ -53,8 +51,7 @@ public class Controlador implements IControladorRemoto {
 				break;
 
 			case ACTUALIZAR_CARTAS:
-				// Se actualiza siempre. Esto es solamente para que al leer el código no
-				// quede como que quedó un evento sin handler
+				vista.actualizarManoYPila();
 				break;
 
 			case DESCARTAR_O_CERRAR:
@@ -63,6 +60,7 @@ public class Controlador implements IControladorRemoto {
 				else {
 					vista.bloquear();
 				}
+				vista.actualizarManoYPila();
 				break;
 
 			case NUEVO_TURNO:
@@ -71,14 +69,15 @@ public class Controlador implements IControladorRemoto {
 				} else {
 					vista.bloquear();
 				}
+				vista.actualizarManoYPila();
 				break;
 
 			case RONDA_TERMINADA:
 				// this.vista.actualizarPuntaje();
 				this.vista.mostrarPuntos();
 				this.vista.esperarNuevaRonda();
-				// retorna para evitar actualización de mano y pila que actualiza la consola
-				return;
+				// no se refrescan mano y pila: la ronda ya terminó
+				break;
 		}
 	}
 
