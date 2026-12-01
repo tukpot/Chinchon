@@ -6,6 +6,10 @@
 #   - Puerto del cliente: uno distinto para cada uno (9999, 9998, ...)
 #   - IP del servidor: dejar 127.0.0.1
 #
+# Para no pasar por los diálogos, MultijugadorLocal levanta servidor y clientes
+# en un solo proceso:
+#   java -cp "bin:lib/*" proyectos.poo2022.chinchon.mains.MultijugadorLocal [2d|consola ...]
+#
 # Cuando se cierran todos los clientes, el servidor se apaga solo
 # (no soporta desconexiones: con un cliente cerrado la partida no arranca).
 
@@ -22,9 +26,8 @@ export _JAVA_AWT_WM_NONREPARENTING=1
 
 echo ">> Compilando..."
 rm -rf bin
-# MultijugadorLocal.java quedó desactualizado tras la migración a RMI
 javac -encoding UTF-8 -nowarn -cp "lib/*" -d bin \
-	$(find src -name "*.java" ! -name MultijugadorLocal.java) 2>&1 | grep -v "^Note:" || true
+	$(find src -name "*.java") 2>&1 | grep -v "^Note:" || true
 # Las imágenes se cargan con getResource: tienen que estar en el classpath
 cp -r src/proyectos/poo2022/chinchon/vista/vista2D/imagenes bin/proyectos/poo2022/chinchon/vista/vista2D/
 
