@@ -114,12 +114,12 @@ public class PseudoConsola extends VistaBase {
 
 	public void perder() throws RemoteException {
 		setEstadoActual(EstadoPrograma.PERDIO);
-		this.mostrarMenu(false, true);
+		this.mostrarMenu(false, false);
 	}
 
 	public void ganar() throws RemoteException {
 		this.setEstadoActual(EstadoPrograma.GANO);
-		this.mostrarMenu(false, true);
+		this.mostrarMenu(false, false);
 	}
 
 	@Override
@@ -354,7 +354,7 @@ public class PseudoConsola extends VistaBase {
 	public void esperarNuevaRonda() throws RemoteException {
 		this.setEstadoActual(EstadoPrograma.ESPERANDO_LISTO_PARA_JUGAR);
 		// this.botonAccion.setText("Listo para jugar");
-		this.mostrarMenu(false, true);
+		this.mostrarMenu(false, false);
 	}
 
 	@Override
