@@ -41,7 +41,13 @@ final class IniciadorCliente {
 		try {
 			cliente.iniciar(controlador);
 		} catch (RemoteException | RMIMVCException e) {
+			// p. ej. el puerto del cliente ya está en uso o el servidor no responde
 			e.printStackTrace();
+			JOptionPane.showMessageDialog(null,
+					"No se pudo conectar con el servidor " + ipServidor + ":" + Red.PUERTO_SERVIDOR
+							+ " escuchando en el puerto " + puerto + ".\n" + e.getMessage(),
+					"Error de conexión", JOptionPane.ERROR_MESSAGE);
+			System.exit(1);
 		}
 	}
 
