@@ -15,6 +15,7 @@ import net.miginfocom.swing.MigLayout;
 import proyectos.poo2022.chinchon.modelo.Jugador;
 
 public class VentanaInicioSesion extends JFrame {
+	private static final long serialVersionUID = 1L;
 
 	private JPanel contentPane;
 	private JTextField textUsuario;

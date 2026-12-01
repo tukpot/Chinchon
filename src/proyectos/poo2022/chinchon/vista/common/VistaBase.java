@@ -11,6 +11,7 @@ import proyectos.poo2022.chinchon.modelo.Mano;
 import proyectos.poo2022.chinchon.vista.IVista;
 
 public abstract class VistaBase extends JFrame implements IVista {
+	private static final long serialVersionUID = 1L;
 
 	private VentanaInicioSesion vInicioSesion;
 	private Controlador controlador;
