@@ -10,16 +10,17 @@ Juego de cartas Chinchón multijugador en red, hecho en Java para la materia Pro
 - Dos vistas posibles para el cliente:
   - **Vista gráfica** (Swing), con las cartas de la baraja española.
   - **Pseudoconsola**, una vista de texto.
-- Ranking de **top jugadores** que se guarda entre partidas en `top_jugadores.ser`.
+- Ranking de **top jugadores** (rondas cerradas por cada uno) que se guarda entre partidas en `top_jugadores.ser`.
 
 ## Reglas implementadas
 
 - Se juega con la baraja española de 48 cartas, sin comodines.
-- En su turno, cada jugador toma una carta del mazo o de la pila de descarte y después descarta una.
-- Puede cerrar la ronda quien tenga la mano armada en juegos (escaleras del mismo palo o grupos del mismo número).
+- En su turno, cada jugador toma una carta del mazo o de la pila de descarte y después descarta una. Si el mazo se acaba, se rearma barajando la pila de descarte (menos la carta de arriba).
+- Puede cerrar la ronda quien tenga la mano armada en juegos (escaleras del mismo palo o grupos del mismo número). La carta con la que corta va a la pila de descarte.
 - Al cerrar, cada jugador suma los puntos de las cartas que no usó en ningún juego. Quien cierra sin cartas sobrantes resta 10 puntos.
-- Quien llega a **100 puntos** queda eliminado, y gana el último jugador que queda.
+- Quien llega a **100 puntos** queda eliminado, y gana el último jugador que queda. Si en la misma ronda todos llegan a 100, gana el que tenga menos puntos.
 - Si alguien cierra con **chinchón** (las 7 cartas en escalera del mismo palo), gana la partida directamente.
+- Cuando termina una partida, se arranca otra en cuanto todos vuelven a marcar «Listo para jugar». Quien se conecta con una ronda en curso juega desde la ronda siguiente.
 
 ## Requisitos
 
