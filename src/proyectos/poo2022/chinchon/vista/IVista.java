@@ -4,6 +4,16 @@ import java.rmi.RemoteException;
 
 import proyectos.poo2022.chinchon.interactuar.Controlador;
 
+/**
+ * Lo que el controlador le pide a una vista.
+ *
+ * Salvo iniciar(), estos métodos los llama el Controlador desde hilos de RMI,
+ * mientras el servidor espera (la notificación es sincrónica, y puede haberla
+ * disparado un botón de esta misma vista que está bloqueando el EDT). Por eso
+ * las implementaciones hacen las lecturas remotas en el hilo que las llama y
+ * después actualizan Swing con SwingUtilities.invokeLater, nunca con
+ * invokeAndWait.
+ */
 public interface IVista {
 
 	void iniciar();

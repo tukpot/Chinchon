@@ -17,8 +17,9 @@ public class Controlador implements IControladorRemoto {
 
 	private IVista vista;
 	private IJuego modelo;
-	private int idJugador = SIN_JUGADOR;
-	private boolean eliminado = false;
+	// se usan desde el EDT (inicio de sesión, botones) y desde los hilos de RMI (eventos)
+	private volatile int idJugador = SIN_JUGADOR;
+	private volatile boolean eliminado = false;
 
 	@Override
 	public void actualizar(IObservableRemoto arg0, Object arg1) throws RemoteException {

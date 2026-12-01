@@ -22,7 +22,8 @@ public class Vista2D extends VistaBase {
 	private PanelRegistro panelRegistro;
 	private JLabel labelJugadorActual;
 
-	private EstadoPrograma estadoActual = EstadoPrograma.ESPERANDO_LISTO_PARA_JUGAR;
+	// lo cambian los callbacks de RMI y lo leen los botones en el EDT
+	private volatile EstadoPrograma estadoActual = EstadoPrograma.ESPERANDO_LISTO_PARA_JUGAR;
 
 	public Vista2D(Controlador controlador) {
 		super(controlador);
@@ -126,26 +127,33 @@ public class Vista2D extends VistaBase {
 			return;
 		}
 		Mano mano = jugador.getMano();
-		for (int i = 0; i <= 7; i++) {
-			JButton boton = this.getBotonCarta(i);
-			Carta cartaMano = mano.getCarta(i + 1);
-			this.dibujarCarta(boton, cartaMano);
-		}
-		if (this.estadoActual != EstadoPrograma.ESPERANDO_LISTO_PARA_JUGAR) {
-			this.botonAccion.setText("Cerrar Ronda");
-		}
-		boolean habilitarBoton = (mano.esCerrable() && this.estadoActual == EstadoPrograma.DESCARTAR_O_CERRAR)
-				|| this.estadoActual == EstadoPrograma.ESPERANDO_LISTO_PARA_JUGAR;
-		this.botonAccion.setEnabled(habilitarBoton);
-		this.dibujarCarta(this.botonPila, this.getTopePila());
-		this.dibujarCarta(this.botonMazo, null);
-		setTitle("Chinchon 2D: " + jugador.getNombre() + ": " + jugador.getPuntos() + " puntos");
+		Carta topePila = this.getTopePila();
+		EstadoPrograma estado = this.estadoActual;
+		boolean habilitarBoton = (mano.esCerrable() && estado == EstadoPrograma.DESCARTAR_O_CERRAR)
+				|| estado == EstadoPrograma.ESPERANDO_LISTO_PARA_JUGAR;
+		String titulo = "Chinchon 2D: " + jugador.getNombre() + ": " + jugador.getPuntos() + " puntos";
+
+		// con los datos remotos ya obtenidos, se actualiza Swing en el EDT
+		SwingUtilities.invokeLater(() -> {
+			for (int i = 0; i <= 7; i++) {
+				JButton boton = this.getBotonCarta(i);
+				Carta cartaMano = mano.getCarta(i + 1);
+				this.dibujarCarta(boton, cartaMano);
+			}
+			if (estado != EstadoPrograma.ESPERANDO_LISTO_PARA_JUGAR) {
+				this.botonAccion.setText("Cerrar Ronda");
+			}
+			this.botonAccion.setEnabled(habilitarBoton);
+			this.dibujarCarta(this.botonPila, topePila);
+			this.dibujarCarta(this.botonMazo, null);
+			setTitle(titulo);
+		});
 	}
 
 	public void bloquear() throws RemoteException {
 		this.setEstadoActual(EstadoPrograma.ESPERANDO_TURNO);
 		String nombreJugadorActual = this.getNombreJugadorActual();
-		this.labelJugadorActual.setText("Es turno del jugador: " + nombreJugadorActual);
+		SwingUtilities.invokeLater(() -> this.labelJugadorActual.setText("Es turno del jugador: " + nombreJugadorActual));
 		panelRegistro.agregar(PanelRegistro.Tipo.ESPERA,
 				"Turno de " + html(nombreJugadorActual), "Esperando su jugada...");
 	}
@@ -249,7 +257,7 @@ public class Vista2D extends VistaBase {
 	public void tomarDeMazoOPila() {
 		panelRegistro.agregar(PanelRegistro.Tipo.TU_TURNO, "¡Es tu turno!",
 				"Tomá una carta del mazo o de la pila.");
-		this.labelJugadorActual.setText("¡ES TU TURNO!");
+		SwingUtilities.invokeLater(() -> this.labelJugadorActual.setText("¡ES TU TURNO!"));
 		this.setEstadoActual(EstadoPrograma.ELIGIENDO_MAZO_O_PILA);
 	}
 
@@ -285,8 +293,10 @@ public class Vista2D extends VistaBase {
 		panelRegistro.agregar(PanelRegistro.Tipo.DERROTA, "Perdiste la partida",
 				"Llegaste a 100 puntos y quedaste fuera. ¡Suerte la próxima!");
 		this.setEstadoActual(EstadoPrograma.PERDIO);
-		this.labelJugadorActual.setText("Quedaste fuera de la partida");
-		this.botonAccion.setEnabled(false);
+		SwingUtilities.invokeLater(() -> {
+			this.labelJugadorActual.setText("Quedaste fuera de la partida");
+			this.botonAccion.setEnabled(false);
+		});
 	}
 
 	@Override
@@ -307,8 +317,10 @@ public class Vista2D extends VistaBase {
 
 	public void esperarNuevaRonda() {
 		this.setEstadoActual(EstadoPrograma.ESPERANDO_LISTO_PARA_JUGAR);
-		this.botonAccion.setText("Listo para jugar");
-		this.botonAccion.setEnabled(true);
+		SwingUtilities.invokeLater(() -> {
+			this.botonAccion.setText("Listo para jugar");
+			this.botonAccion.setEnabled(true);
+		});
 		panelRegistro.agregar(PanelRegistro.Tipo.INFO, "Nueva ronda",
 				"Presioná «Listo para jugar» cuando estés listo.");
 	}
@@ -316,9 +328,11 @@ public class Vista2D extends VistaBase {
 	@Override
 	public void esperarNuevaPartida() {
 		this.setEstadoActual(EstadoPrograma.ESPERANDO_LISTO_PARA_JUGAR);
-		this.labelJugadorActual.setText("Esperando nueva partida");
-		this.botonAccion.setText("Listo para jugar");
-		this.botonAccion.setEnabled(true);
+		SwingUtilities.invokeLater(() -> {
+			this.labelJugadorActual.setText("Esperando nueva partida");
+			this.botonAccion.setText("Listo para jugar");
+			this.botonAccion.setEnabled(true);
+		});
 		panelRegistro.agregar(PanelRegistro.Tipo.INFO, "Nueva partida",
 				"Presioná «Listo para jugar» para jugar otra.");
 	}

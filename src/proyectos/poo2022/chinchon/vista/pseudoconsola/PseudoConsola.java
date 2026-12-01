@@ -26,7 +26,8 @@ public class PseudoConsola extends VistaBase {
 	private JTextArea memo_display;
 	private JButton butt_enter;
 	private JTextArea display_mano_y_pila;
-	private EstadoPrograma estadoActual = EstadoPrograma.ESPERANDO_LISTO_PARA_JUGAR;
+	// lo cambian los callbacks de RMI y lo lee el botón Enter en el EDT
+	private volatile EstadoPrograma estadoActual = EstadoPrograma.ESPERANDO_LISTO_PARA_JUGAR;
 
 	public PseudoConsola(Controlador controlador) {
 		super(controlador);
@@ -214,8 +215,13 @@ public class PseudoConsola extends VistaBase {
 		}
 	}
 
+	/*
+	 * La pantalla se escribe siempre encolando en el EDT: así se puede llamar
+	 * tanto desde los callbacks de RMI como desde el botón, y el orden de lo
+	 * escrito se respeta.
+	 */
 	public void println(String textoAMostrar) {
-		this.memo_display.append(textoAMostrar + "\n");
+		SwingUtilities.invokeLater(() -> this.memo_display.append(textoAMostrar + "\n"));
 	}
 
 	public void println(int numeroAMostrar) {
@@ -227,7 +233,7 @@ public class PseudoConsola extends VistaBase {
 	}
 
 	private void print(String textoAMostrar) {
-		this.memo_display.setText(this.memo_display.getText() + textoAMostrar);
+		SwingUtilities.invokeLater(() -> this.memo_display.append(textoAMostrar));
 	}
 
 	private void mostrarCarta(Carta carta) {
@@ -235,17 +241,13 @@ public class PseudoConsola extends VistaBase {
 	}
 
 	private void mostrarManoYPila() throws RemoteException {
-		this.display_mano_y_pila
-				.setText("Pila: \n" + this.cartaAString(this.getTopePila()) + "\n" + "Su mano:");
-		this.verMiMano();
-	}
-
-	private void verMiMano() throws RemoteException {
 		Mano mano = this.getMano();
 		if (mano == null) {
 			return;
 		}
-		this.display_mano_y_pila.setText(this.display_mano_y_pila.getText() + "\n" + manoAString(mano));
+		String texto = "Pila: \n" + this.cartaAString(this.getTopePila()) + "\n" + "Su mano:" + "\n"
+				+ manoAString(mano);
+		SwingUtilities.invokeLater(() -> this.display_mano_y_pila.setText(texto));
 	}
 
 	private String manoAString(Mano mano) {
@@ -270,7 +272,7 @@ public class PseudoConsola extends VistaBase {
 	}
 
 	private void clear() {
-		this.memo_display.setText("");
+		SwingUtilities.invokeLater(() -> this.memo_display.setText(""));
 	}
 
 	private void limpiarBarraComandos() {
