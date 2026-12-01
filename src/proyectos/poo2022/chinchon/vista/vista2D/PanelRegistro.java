@@ -1,11 +1,12 @@
 package proyectos.poo2022.chinchon.vista.vista2D;
 
+import java.awt.*;
+
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.plaf.basic.BasicHTML;
 import javax.swing.plaf.basic.BasicScrollBarUI;
 import javax.swing.text.View;
-import java.awt.*;
 
 /**
  * Panel lateral que muestra los mensajes de la partida como tarjetas,

@@ -1,9 +1,9 @@
 package proyectos.poo2022.chinchon.vista.vista2D;
 
 import java.awt.BorderLayout;
+import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.Image;
-import java.awt.Font;
 
 import javax.swing.JFrame;
 import javax.swing.JLabel;

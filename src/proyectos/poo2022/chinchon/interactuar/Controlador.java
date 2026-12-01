@@ -4,7 +4,7 @@ import java.rmi.RemoteException;
 
 import ar.edu.unlu.rmimvc.cliente.IControladorRemoto;
 import ar.edu.unlu.rmimvc.observer.IObservableRemoto;
-import proyectos.poo2022.chinchon.enumerados.*;
+import proyectos.poo2022.chinchon.enumerados.Evento;
 import proyectos.poo2022.chinchon.modelo.Carta;
 import proyectos.poo2022.chinchon.modelo.EventoConPayload;
 import proyectos.poo2022.chinchon.modelo.Jugador;

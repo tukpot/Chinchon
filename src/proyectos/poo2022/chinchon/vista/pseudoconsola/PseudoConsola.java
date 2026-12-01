@@ -1,18 +1,18 @@
 package proyectos.poo2022.chinchon.vista.pseudoconsola;
 
+import java.awt.*;
+import java.rmi.RemoteException;
+
+import javax.swing.*;
+import javax.swing.border.EmptyBorder;
+
 import proyectos.poo2022.chinchon.enumerados.EstadoPrograma;
 import proyectos.poo2022.chinchon.interactuar.Controlador;
 import proyectos.poo2022.chinchon.modelo.Carta;
 import proyectos.poo2022.chinchon.modelo.Jugador;
 import proyectos.poo2022.chinchon.modelo.Mano;
 import proyectos.poo2022.chinchon.utilidades.MetodosUtiles;
-import proyectos.poo2022.chinchon.vista.IVista;
 import proyectos.poo2022.chinchon.vista.common.VistaBase;
-
-import javax.swing.*;
-import javax.swing.border.EmptyBorder;
-import java.awt.*;
-import java.rmi.RemoteException;
 
 public class PseudoConsola extends VistaBase {
 

@@ -2,8 +2,6 @@ package proyectos.poo2022.chinchon.vista;
 
 import java.rmi.RemoteException;
 
-import proyectos.poo2022.chinchon.interactuar.Controlador;
-
 /**
  * Lo que el controlador le pide a una vista.
  *
@@ -30,7 +28,7 @@ public interface IVista {
 
 	void perder() throws RemoteException;
 
-    void ganar() throws RemoteException;
+	void ganar() throws RemoteException;
 
 	/** Avisa que otro jugador ganó la partida. */
 	void jugadorGano(String nombre) throws RemoteException;
