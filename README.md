@@ -95,7 +95,7 @@ El código fuente está en `src/proyectos/poo2022/chinchon/`:
 | `utilidades/`  | `ComprobadorMano` (detecta juegos y si la mano puede cerrarse) y helpers. |
 | `enumerados/`  | `Palo`, `Evento` y `EstadoPrograma`.                                      |
 
-El diagrama de clases está en [`Chinchon UML.drawio.png`](Chinchon%20UML.drawio.png).
+El diagrama de clases está en [`docs/diagrama-uml.png`](docs/diagrama-uml.png).
 
 ## Limitaciones conocidas
 
