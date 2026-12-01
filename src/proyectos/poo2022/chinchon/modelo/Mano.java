@@ -13,16 +13,17 @@ public class Mano extends ConjuntoCartas {
 		return ComprobadorMano.esManoCerrable(this.getCopiaArrayList()).esCerrable;
 	}
 
-	public int cerrarMano() {
+	/**
+	 * Quita de la mano la carta de corte (la que sobra para cerrar) y la
+	 * devuelve, para que vaya a la pila de descarte.
+	 */
+	public Carta cerrarMano() {
 		ResultadoCierre resultadoCierre = ComprobadorMano.esManoCerrable(this.getCopiaArrayList());
 		if (!resultadoCierre.esCerrable)
-			throw new Error("La mano no es cerrable.");
+			throw new IllegalStateException("La mano no es cerrable.");
 
-		if (resultadoCierre.cartaCorte != null) {
-			this.quitarCarta(resultadoCierre.cartaCorte);
-		}
-
-		return calcularPuntajeRestante();
+		this.quitarCarta(resultadoCierre.cartaCorte);
+		return resultadoCierre.cartaCorte;
 	}
 
 	public int calcularPuntajeRestante() {

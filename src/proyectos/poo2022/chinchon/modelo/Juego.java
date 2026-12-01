@@ -125,7 +125,7 @@ public class Juego extends ObservableRemoto implements IJuego {
 			return;
 
 		TopJugadores.getInstancia().agregarJugador(jugadorQueCierra);
-		int puntajeDeCierre = jugadorQueCierra.getMano().cerrarMano();
+		int puntajeDeCierre = this.ronda.cerrarMano(jugadorQueCierra);
 		if (puntajeDeCierre <= -100) {
 			// victoria total y absoluta por chinchon
 			declararGanador(jugadorQueCierra);
