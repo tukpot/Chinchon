@@ -13,7 +13,7 @@ public class Ronda {
 		this.jugadores = jugadores;
 		this.resetManos();
 		this.mazo.barajar(); // Comentar para pruebas
-		this.mazo.repartir(this.jugadores, 7, false);
+		this.mazo.repartir(this.jugadores, Mano.CARTAS_POR_MANO);
 		this.pilaDescarte.añadirCarta(this.mazo.tomarCartaTope());
 
 	}

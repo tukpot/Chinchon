@@ -1,7 +1,7 @@
 package proyectos.poo2022.chinchon.modelo;
 
-import java.util.ArrayList;
 import java.util.Collections;
+import java.util.List;
 
 import proyectos.poo2022.chinchon.enumerados.Palo;
 
@@ -39,14 +39,11 @@ public class Mazo extends PilaCartas {
 		Collections.shuffle(this.getCartas());
 	}
 
-	public void repartir(ArrayList<Jugador> jugadoresIn, int cantidadCartas, boolean darCartaExtra) {
-		for (int i = 0; i < jugadoresIn.size(); i++) {
-			for (int c = 0; c < 7; c++) {
-				jugadoresIn.get(i).tomarCartaMazo(this);
+	public void repartir(List<Jugador> jugadoresIn, int cantidadCartas) {
+		for (Jugador jugador : jugadoresIn) {
+			for (int c = 0; c < cantidadCartas; c++) {
+				jugador.tomarCartaMazo(this);
 			}
-		}
-		if (darCartaExtra) {
-			jugadoresIn.get(0).tomarCartaMazo(this);
 		}
 	}
 

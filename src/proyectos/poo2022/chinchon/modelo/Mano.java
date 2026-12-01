@@ -5,6 +5,7 @@ import java.util.List;
 import proyectos.poo2022.chinchon.utilidades.ComprobadorMano;
 
 public class Mano extends ConjuntoCartas {
+	public static final int CARTAS_POR_MANO = 7;
 
 	public boolean esCerrable() {
 
