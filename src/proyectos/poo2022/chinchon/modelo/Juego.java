@@ -20,11 +20,6 @@ public class Juego extends ObservableRemoto implements IJuego {
 		return jugador.getId();
 	}
 
-	public void desconectarJugador(int usuarioId) {
-		// TODO Auto-generated method stub
-		throw new UnsupportedOperationException("Unimplemented method 'desconectarJugador'");
-	}
-
 	public Jugador[] getJugadores() {
 		return jugadores.values().toArray(new Jugador[0]);
 	}
@@ -61,10 +56,6 @@ public class Juego extends ObservableRemoto implements IJuego {
 
 		this.ronda.descartar(cartaElegida, jugador);
 		this.siguienteTurno();
-	}
-
-	public Mano getMano(int numJugador) {
-		return this.getJugador(numJugador).getMano();
 	}
 
 	public void nuevaRonda() throws RemoteException {
