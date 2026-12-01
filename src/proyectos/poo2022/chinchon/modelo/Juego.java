@@ -120,13 +120,13 @@ public class Juego extends ObservableRemoto implements IJuego {
 
 	public void terminarRonda(int idJugadorQueCierra) throws RemoteException {
 		Jugador jugadorQueCierra = this.getJugador(idJugadorQueCierra);
-		TopJugadores.getInstancia().agregarJugador(jugadorQueCierra);
 		if (!jugadorQueCierra.getMano().esCerrable())
 			return;
 
 		if (jugadorQueCierra != this.getJugadorActual())
 			return;
 
+		TopJugadores.getInstancia().agregarJugador(jugadorQueCierra);
 		int puntajeDeCierre = jugadorQueCierra.getMano().cerrarMano();
 		if (puntajeDeCierre <= -100) {
 			// victoria total y absoluta por chinchon
