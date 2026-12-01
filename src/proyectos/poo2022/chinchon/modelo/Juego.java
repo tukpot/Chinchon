@@ -15,6 +15,7 @@ public class Juego extends ObservableRemoto implements IJuego {
 
 	private Map<Integer, Jugador> jugadores = new LinkedHashMap<>();
 	private Ronda ronda;
+	private boolean partidaEnCurso = false;
 
 	public int conectarJugador(String nombre) {
 		Jugador jugador = new Jugador(nombre);
@@ -88,24 +89,44 @@ public class Juego extends ObservableRemoto implements IJuego {
 		return this.ronda != null && !this.ronda.estaTerminada();
 	}
 
+	/**
+	 * Arranca una ronda si no hay otra en curso y están listos todos los que
+	 * van a jugarla: los activos si la partida sigue, o todos los conectados
+	 * si hay que empezar una partida nueva.
+	 */
 	public void empezarAJugar() throws RemoteException {
 		if (this.hayRondaEnCurso())
 			return;
 
-		List<Jugador> activos = this.getJugadoresActivos();
-		if (activos.size() < 2) {
+		List<Jugador> participantes = this.partidaEnCurso ? this.getJugadoresActivos()
+				: new ArrayList<>(this.jugadores.values());
+		if (participantes.size() < 2) {
 			System.out.println("no hay suficientes jugadores para empezar");
 			return;
 		}
 
-		for (Jugador jugador : activos) {
+		for (Jugador jugador : participantes) {
 			if (!jugador.getListoParaJugar()) {
 				System.out.println("el jugador [" + jugador.getNombre() + "] aún no está listo");
 				return;
 			}
 		}
 
+		if (!this.partidaEnCurso)
+			this.nuevaPartida();
 		this.nuevaRonda();
+	}
+
+	/**
+	 * Deja a todos los conectados en cero y activos. Se hace recién al empezar
+	 * la partida siguiente, no al declarar el ganador, para que mientras tanto
+	 * las vistas puedan seguir mostrando los puntajes finales.
+	 */
+	private void nuevaPartida() {
+		for (Jugador jugador : this.jugadores.values()) {
+			jugador.reiniciarParaNuevaPartida();
+		}
+		this.partidaEnCurso = true;
 	}
 
 	private List<Jugador> getJugadoresActivos() {
@@ -137,6 +158,7 @@ public class Juego extends ObservableRemoto implements IJuego {
 		eventos.add(Evento.RONDA_TERMINADA);
 
 		if (jugadorQueCierra.getMano().esChinchon()) {
+			this.partidaEnCurso = false;
 			eventos.add(eventoDeJugador(Evento.GANASTE, jugadorQueCierra));
 			this.notificar(eventos);
 			return;
@@ -144,8 +166,10 @@ public class Juego extends ObservableRemoto implements IJuego {
 
 		this.ronda.sumarPuntos(jugadorQueCierra);
 		Jugador ganador = this.eliminarPerdedores(eventos);
-		if (ganador != null)
+		if (ganador != null) {
+			this.partidaEnCurso = false;
 			eventos.add(eventoDeJugador(Evento.GANASTE, ganador));
+		}
 		this.notificar(eventos);
 	}
 

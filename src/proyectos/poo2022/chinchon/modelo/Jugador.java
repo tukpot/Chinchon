@@ -66,6 +66,11 @@ public class Jugador implements Serializable {
 		this.eliminado = eliminado;
 	}
 
+	void reiniciarParaNuevaPartida() {
+		this.puntos = 0;
+		this.eliminado = false;
+	}
+
 	protected void resetMano() {
 		this.mano = new Mano();
 	}
