@@ -4,8 +4,6 @@ import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
-import java.util.HashSet;
-import java.util.List;
 
 public class ConjuntoCartas implements Serializable {
 	private ArrayList<Carta> cartas = new ArrayList<Carta>();
@@ -56,57 +54,6 @@ public class ConjuntoCartas implements Serializable {
 		});
 	}
 
-	public void añadirConjunto(ConjuntoCartas conjuntoCartasAñadir) {
-		for (int i = 1; i <= conjuntoCartasAñadir.getCantidadCartas(); i++) {
-			this.añadirCarta(conjuntoCartasAñadir.getCarta(i));
-		}
-	}
-
-	public boolean quitarConjuntoCartas(ConjuntoCartas cartasAQuitar) {
-		HashSet<Carta> cartasQueAparecieron = new HashSet<Carta>();
-		ConjuntoCartas conjuntoSalida = new ConjuntoCartas();
-
-		for (int i = 1; i <= cartasAQuitar.getCantidadCartas(); i++) {
-			cartasQueAparecieron.add(cartasAQuitar.getCarta(i));
-		}
-		;
-		for (int i = 1; i <= this.getCantidadCartas(); i++) {
-			if (cartasQueAparecieron.add(this.getCarta(i))) {
-				conjuntoSalida.añadirCarta(this.getCarta(i));
-			}
-		}
-		this.cartas = conjuntoSalida.cartas;
-		return true;
-	}
-
-	public ConjuntoCartas devolverCopiaConjunto() {
-		ConjuntoCartas conjuntoCopia = new ConjuntoCartas();
-
-		for (int i = 1; i <= this.getCantidadCartas(); i++) {
-			conjuntoCopia.añadirCarta(this.getCarta(i));
-		}
-		return conjuntoCopia;
-	}
-
-	public ConjuntoCartas getCartas(int[] posiciones) {
-		if ((posiciones.length < 1) || (posiciones.length > this.getCantidadCartas())) {
-			return null;
-		}
-
-		HashSet<Integer> set = new HashSet<Integer>();
-		ConjuntoCartas conjunto = new ConjuntoCartas();
-
-		for (int i = 0; i < posiciones.length; i++) {
-			if (set.add(posiciones[i]) == false) {
-				return null;
-			}
-			conjunto.añadirCarta(this.getCarta((posiciones[i])));
-		}
-
-		return conjunto;
-
-	}
-
 	public String toString() {
 		if (this.getCantidadCartas() == 0) {
 			return "[NO HAY CARTAS]";
@@ -124,13 +71,5 @@ public class ConjuntoCartas implements Serializable {
 
 	public ArrayList<Carta> getCopiaArrayList() {
 		return new ArrayList<Carta>(cartas);
-	}
-
-	public static ConjuntoCartas arrayToConjuntoCartas(List<Carta> cartas) {
-		ConjuntoCartas resultado = new ConjuntoCartas();
-		for (int i = 0; i < cartas.size(); i++) {
-			resultado.añadirCarta(cartas.get(i));
-		}
-		return resultado;
 	}
 }

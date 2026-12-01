@@ -11,16 +11,4 @@ public abstract class MetodosUtiles {
 		return true;
 	}
 
-	public static int[] arrayStringAInt(String[] arrayIn) {
-		try {
-			int[] arraySalida = new int[arrayIn.length];
-			for (int i = 0; i < arrayIn.length; i++) {
-				arraySalida[i] = Integer.valueOf(arrayIn[i]);
-			}
-			return arraySalida;
-		} catch (Exception e) {
-			return null;
-		}
-	}
-
 }

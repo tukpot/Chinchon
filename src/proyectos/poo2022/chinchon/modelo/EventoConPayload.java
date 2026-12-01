@@ -9,16 +9,12 @@ public class EventoConPayload implements Serializable {
     private int datoNumerico;
     private boolean esValidoElDatoNumerico = false;
     private Object objetoPayload = null;
-    private Class<?> claseDelPayload = null;
 
     public EventoConPayload(Evento evento, int datoNumerico, Object objetoPayload) {
         this.evento = evento;
         this.datoNumerico = datoNumerico;
         this.esValidoElDatoNumerico = true;
         this.objetoPayload = objetoPayload;
-        if (objetoPayload != null) {
-            this.claseDelPayload = objetoPayload.getClass();
-        }
     }
 
     public EventoConPayload(Evento evento, int datoNumerico) {
@@ -30,9 +26,6 @@ public class EventoConPayload implements Serializable {
     public EventoConPayload(Evento evento, Object objetoPayload) {
         this.evento = evento;
         this.objetoPayload = objetoPayload;
-        if (objetoPayload != null) {
-            this.claseDelPayload = objetoPayload.getClass();
-        }
     }
 
     public EventoConPayload(Evento evento) {
@@ -56,13 +49,5 @@ public class EventoConPayload implements Serializable {
 
     public Object getObjetoPayload() {
         return objetoPayload;
-    }
-
-    public Class<?> getClaseDelPayload() {
-        return claseDelPayload;
-    }
-
-    public boolean esPayloadDeTipo(Class<?> tipoEsperado) {
-        return claseDelPayload != null && tipoEsperado.isAssignableFrom(claseDelPayload);
     }
 }
