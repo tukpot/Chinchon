@@ -57,6 +57,9 @@ public class Juego extends ObservableRemoto implements IJuego {
 
 	private void nuevaRonda() throws RemoteException {
 		ArrayList<Jugador> listaJugadores = new ArrayList<>(jugadores.values());
+		for (Jugador jugador : listaJugadores) {
+			jugador.setListoParaJugar(false);
+		}
 		int numeroJugadorMano = (int) (Math.random() * listaJugadores.size());
 		this.ronda = new Ronda(numeroJugadorMano, listaJugadores);
 		this.notificarObservadores(Evento.NUEVO_TURNO);
@@ -78,7 +81,14 @@ public class Juego extends ObservableRemoto implements IJuego {
 		this.jugadores.put(jugador.getId(), jugador);
 	}
 
+	private boolean hayRondaEnCurso() {
+		return this.ronda != null && !this.ronda.estaTerminada();
+	}
+
 	public void empezarAJugar() throws RemoteException {
+		if (this.hayRondaEnCurso())
+			return;
+
 		if (this.jugadores.size() < 2) {
 			System.out.println("no hay suficientes jugadores para empezar");
 			return;
@@ -124,7 +134,6 @@ public class Juego extends ObservableRemoto implements IJuego {
 			if (jugador.getPuntos() >= 100) {
 				eliminarPerdedor(jugador);
 			}
-			jugador.setListoParaJugar(false);
 		}
 		if (this.getCantidadJugadores() < 2) {
 			declararGanador(this.getJugadores()[0]);
