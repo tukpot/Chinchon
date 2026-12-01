@@ -113,7 +113,7 @@ public class ConjuntoCartas implements Serializable {
 		}
 		String result = "";
 		for (int i = 1; i <= this.getCantidadCartas(); i++) {
-			result = i + ". " + this.getCarta(i).toString() + "\n";
+			result += i + ". " + this.getCarta(i).toString() + "\n";
 		}
 		return result;
 	}
