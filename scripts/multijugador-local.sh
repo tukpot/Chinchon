@@ -24,12 +24,7 @@ PAQUETE="proyectos.poo2022.chinchon.ejecutables"
 # Sin esto, en KWin/Wayland (XWayland) las ventanas Swing se ven vacías
 export _JAVA_AWT_WM_NONREPARENTING=1
 
-echo ">> Compilando..."
-rm -rf bin
-javac -encoding UTF-8 -nowarn -cp "lib/*" -d bin \
-	$(find src -name "*.java") 2>&1 | grep -v "^Note:" || true
-# Las imágenes se cargan con getResource: tienen que estar en el classpath
-cp -r src/proyectos/poo2022/chinchon/vista/vista2D/imagenes bin/proyectos/poo2022/chinchon/vista/vista2D/
+./scripts/compilar.sh
 
 PIDS=()
 LOG_SERVIDOR="$(mktemp)"
