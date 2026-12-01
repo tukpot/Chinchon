@@ -1,7 +1,6 @@
 package proyectos.poo2022.chinchon.vista.pseudoconsola;
 
 import proyectos.poo2022.chinchon.enumerados.EstadoPrograma;
-import proyectos.poo2022.chinchon.enumerados.Palo;
 import proyectos.poo2022.chinchon.interactuar.Controlador;
 import proyectos.poo2022.chinchon.modelo.Carta;
 import proyectos.poo2022.chinchon.modelo.Jugador;
@@ -220,24 +219,8 @@ public class PseudoConsola extends VistaBase {
 	 * tanto desde los callbacks de RMI como desde el botón, y el orden de lo
 	 * escrito se respeta.
 	 */
-	public void println(String textoAMostrar) {
+	private void println(String textoAMostrar) {
 		SwingUtilities.invokeLater(() -> this.memo_display.append(textoAMostrar + "\n"));
-	}
-
-	public void println(int numeroAMostrar) {
-		this.println("" + numeroAMostrar);
-	}
-
-	public void println() {
-		this.println("");
-	}
-
-	private void print(String textoAMostrar) {
-		SwingUtilities.invokeLater(() -> this.memo_display.append(textoAMostrar));
-	}
-
-	private void mostrarCarta(Carta carta) {
-		this.print(this.cartaAString(carta));
 	}
 
 	private void mostrarManoYPila() throws RemoteException {
@@ -245,30 +228,12 @@ public class PseudoConsola extends VistaBase {
 		if (mano == null) {
 			return;
 		}
-		String texto = "Pila: \n" + this.cartaAString(this.getTopePila()) + "\n" + "Su mano:" + "\n"
-				+ manoAString(mano);
+		String texto = "Pila: \n" + this.cartaAString(this.getTopePila()) + "\n" + "Su mano:" + "\n" + mano;
 		SwingUtilities.invokeLater(() -> this.display_mano_y_pila.setText(texto));
 	}
 
-	private String manoAString(Mano mano) {
-		String textoSalida = "";
-		for (int i = 1; i <= mano.getCantidadCartas(); i++) {
-			textoSalida = textoSalida + String.valueOf(i) + ". ";
-			textoSalida = textoSalida + cartaAString(mano.getCarta(i));
-			textoSalida = textoSalida + "\n";
-		}
-		return textoSalida;
-	}
-
 	private String cartaAString(Carta carta) {
-		if (carta == null) {
-			return "[NO HAY CARTA/S]";
-		}
-		if (carta.getPalo() == Palo.COMODIN) {
-			return "[COMODÍN]";
-		}
-		String textoSalida = "[" + String.valueOf(carta.getNumero()) + " de " + carta.getPalo() + "]";
-		return textoSalida;
+		return carta == null ? "[NO HAY CARTA/S]" : carta.toString();
 	}
 
 	private void clear() {
