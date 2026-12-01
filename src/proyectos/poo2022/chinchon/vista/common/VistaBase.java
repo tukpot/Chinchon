@@ -55,7 +55,7 @@ public abstract class VistaBase extends JFrame implements IVista {
         if (this.controlador.estaConectado()) {
             return; // por si se apretó "Iniciar" dos veces seguidas
         }
-        String nombre = this.vInicioSesion.getGetNombreUsuario();
+        String nombre = this.vInicioSesion.getNombreUsuario();
         try {
             this.controlador.conectarJugador(nombre);
         } catch (RemoteException e) {

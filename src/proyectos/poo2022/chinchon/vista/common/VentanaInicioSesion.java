@@ -11,6 +11,8 @@ import javax.swing.JButton;
 import javax.swing.JOptionPane;
 import java.awt.event.ActionListener;
 
+import proyectos.poo2022.chinchon.modelo.Jugador;
+
 public class VentanaInicioSesion extends JFrame {
 
     private JPanel contentPane;
@@ -23,7 +25,7 @@ public class VentanaInicioSesion extends JFrame {
     public VentanaInicioSesion() {
         setResizable(false);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setBounds(100, 100, 247, 109);
+        setBounds(100, 100, 340, 109);
         setLocationRelativeTo(null);
         contentPane = new JPanel();
         contentPane.setBorder(new EmptyBorder(5, 5, 5, 5));
@@ -33,7 +35,9 @@ public class VentanaInicioSesion extends JFrame {
         JLabel lblUsuario = new JLabel("Usuario");
         contentPane.add(lblUsuario, "cell 0 0,alignx trailing");
 
-        textUsuario = new JTextField();
+        // se propone un nombre aleatorio, seleccionado para poder escribir encima
+        textUsuario = new JTextField(Jugador.generarNombreAleatorio());
+        textUsuario.selectAll();
         contentPane.add(textUsuario, "cell 1 0,growx");
         textUsuario.setColumns(10);
 
@@ -51,7 +55,9 @@ public class VentanaInicioSesion extends JFrame {
         JOptionPane.showMessageDialog(this, mensaje, "Error de conexión", JOptionPane.ERROR_MESSAGE);
     }
 
-    public String getGetNombreUsuario() {
-        return this.textUsuario.getText();
+    /** Nombre ingresado; si quedó vacío, uno aleatorio. */
+    public String getNombreUsuario() {
+        String nombre = this.textUsuario.getText().trim();
+        return Jugador.validarNombre(nombre) ? nombre : Jugador.generarNombreAleatorio();
     }
 }
