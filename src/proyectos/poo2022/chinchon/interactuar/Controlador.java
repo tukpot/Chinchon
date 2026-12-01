@@ -15,6 +15,7 @@ public class Controlador implements IControladorRemoto {
 	private IVista vista;
 	private IJuego modelo;
 	private int idJugador;
+	private boolean eliminado = false;
 
 	public <T extends IObservableRemoto> Controlador(T modelo) {
 		try {
@@ -37,6 +38,11 @@ public class Controlador implements IControladorRemoto {
 			return;
 		}
 
+		if (this.eliminado) {
+			// un jugador eliminado ya no existe en el servidor: no hay mano que mostrar
+			return;
+		}
+
 		if (arg1 instanceof Evento) {
 			Evento evento = (Evento) arg1;
 			this.manejarEventoSinPayload(evento);
@@ -44,7 +50,7 @@ public class Controlador implements IControladorRemoto {
 	}
 
 	private void manejarEventoSinPayload(Evento evento) throws RemoteException {
-		System.out.println("evento: " + evento + ", controlador de: " + this.getJugador().getNombre());
+		System.out.println("evento: " + evento + ", controlador del jugador " + this.idJugador);
 		switch ((Evento) evento) {
 			default:
 
@@ -83,7 +89,7 @@ public class Controlador implements IControladorRemoto {
 
 	private void manejarEventoConPayload(EventoConPayload eventoConPayload) throws RemoteException {
 		Evento evento = eventoConPayload.getEvento();
-		System.out.println("evento: " + evento + ", controlador de: " + this.getJugador().getNombre());
+		System.out.println("evento: " + evento + ", controlador del jugador " + this.idJugador);
 		switch ((Evento) evento) {
 			default:
 
@@ -101,8 +107,8 @@ public class Controlador implements IControladorRemoto {
 			case PERDISTE:
 				int idPerdedor = eventoConPayload.getDatoNumerico();
 				if (idPerdedor == this.idJugador) {
+					this.eliminado = true;
 					vista.perder();
-					vista.bloquear();
 				} else {
 					// avisar quién perdió
 				}
@@ -137,15 +143,15 @@ public class Controlador implements IControladorRemoto {
 	}
 
 	public void tomarTopePilaDescarte() throws RemoteException {
-		this.modelo.tomarTopePilaDescarte(this.getJugador().getId());
+		this.modelo.tomarTopePilaDescarte(this.idJugador);
 	}
 
 	public void tomarTopeMazo() throws RemoteException {
-		this.modelo.tomarTopeMazo(this.getJugador().getId());
+		this.modelo.tomarTopeMazo(this.idJugador);
 	}
 
 	public void descartar(int cartaElegida) throws RemoteException {
-		this.modelo.descartar(cartaElegida, this.getJugador().getId());
+		this.modelo.descartar(cartaElegida, this.idJugador);
 	}
 
 	public Jugador[] getJugadores() throws RemoteException {
@@ -162,7 +168,7 @@ public class Controlador implements IControladorRemoto {
 	}
 
 	public void setListoParaJugar(boolean listo) throws RemoteException {
-		this.modelo.setListoParaJugar(this.getJugador().getId(), listo);
+		this.modelo.setListoParaJugar(this.idJugador, listo);
 	}
 
 	private void nuevoTurno() throws RemoteException {

@@ -191,7 +191,8 @@ public class PseudoConsola extends VistaBase {
 	}
 
 	private int getCantidadCartas() throws RemoteException {
-		return this.getJugador().getMano().getCantidadCartas();
+		Mano mano = this.getMano();
+		return mano == null ? 0 : mano.getCantidadCartas();
 	}
 
 	private void cambiarListoParaJugar(String opcion) throws RemoteException {
@@ -239,8 +240,11 @@ public class PseudoConsola extends VistaBase {
 	}
 
 	private void verMiMano() throws RemoteException {
-		this.display_mano_y_pila.setText(
-				this.display_mano_y_pila.getText() + "\n" + manoAString(this.getJugador().getMano()));
+		Mano mano = this.getMano();
+		if (mano == null) {
+			return;
+		}
+		this.display_mano_y_pila.setText(this.display_mano_y_pila.getText() + "\n" + manoAString(mano));
 	}
 
 	private String manoAString(Mano mano) {
@@ -273,7 +277,8 @@ public class PseudoConsola extends VistaBase {
 	}
 
 	private boolean puedeCerrarRonda() throws RemoteException {
-		return this.getMano().esCerrable();
+		Mano mano = this.getMano();
+		return mano != null && mano.esCerrable();
 	}
 
 	private void mostrarMenu(boolean mostrarError, boolean limpiar) throws RemoteException {

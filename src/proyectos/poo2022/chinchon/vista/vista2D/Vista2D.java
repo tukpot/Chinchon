@@ -158,6 +158,9 @@ public class Vista2D extends VistaBase {
 	@Override
 	public void actualizarManoYPila() throws RemoteException {
 		Mano mano = this.getMano();
+		if (mano == null) {
+			return;
+		}
 		for (int i = 0; i <= 7; i++) {
 			JButton boton = this.getBotonCarta(i);
 			Carta cartaMano = mano.getCarta(i + 1);
@@ -304,6 +307,8 @@ public class Vista2D extends VistaBase {
 		panelRegistro.agregar(PanelRegistro.Tipo.DERROTA, "Perdiste la partida",
 				"Llegaste a 100 puntos y quedaste fuera. ¡Suerte la próxima!");
 		this.setEstadoActual(EstadoPrograma.PERDIO);
+		this.labelJugadorActual.setText("Quedaste fuera de la partida");
+		this.botonAccion.setEnabled(false);
 	}
 
 	public void logicaInicioAdicional() {

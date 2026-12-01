@@ -58,8 +58,10 @@ public abstract class VistaBase extends JFrame implements IVista {
         return this.controlador.getTopePila();
     }
 
+    /** Devuelve la mano del jugador, o null si ya no existe en el servidor. */
     public final Mano getMano() throws RemoteException {
-        return this.controlador.getJugador().getMano();
+        Jugador jugador = this.controlador.getJugador();
+        return jugador == null ? null : jugador.getMano();
     }
 
     public final void tomarTopeMazo() throws RemoteException {
