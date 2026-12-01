@@ -1,5 +1,6 @@
 package proyectos.poo2022.chinchon.modelo;
 
+import java.util.Comparator;
 import java.util.List;
 
 import proyectos.poo2022.chinchon.utilidades.ComprobadorMano;
@@ -37,21 +38,19 @@ public class Mano extends ConjuntoCartas {
 	}
 
 	public boolean esChinchon() {
-		this.ordenarCartas();
-		Carta cartaAnterior = this.getCarta(1);
-		for (int i = 2; i <= this.getCantidadCartas(); i++) {
-			Carta cartaActual = this.getCarta(i);
+		List<Carta> cartas = this.getCopiaArrayList();
+		if (cartas.size() != CARTAS_POR_MANO)
+			return false;
 
+		cartas.sort(Comparator.comparingInt(Carta::getNumero));
+		for (int i = 1; i < cartas.size(); i++) {
+			Carta cartaAnterior = cartas.get(i - 1);
+			Carta cartaActual = cartas.get(i);
 			if (cartaActual.getPalo() != cartaAnterior.getPalo())
 				return false;
-
-			if ((cartaAnterior.getNumero() + 1) != cartaActual.getNumero()) {
+			if (cartaActual.getNumero() != cartaAnterior.getNumero() + 1)
 				return false;
-			}
-
-			cartaAnterior = cartaActual;
 		}
-
 		return true;
 	}
 
