@@ -155,25 +155,21 @@ public class Vista2D extends VistaBase {
 		String nombreJugadorActual = this.getNombreJugadorActual();
 		SwingUtilities.invokeLater(() -> this.labelJugadorActual.setText("Es turno del jugador: " + nombreJugadorActual));
 		panelRegistro.agregar(PanelRegistro.Tipo.ESPERA,
-				"Turno de " + html(nombreJugadorActual), "Esperando su jugada...");
+				"Turno de " + Html.escapar(nombreJugadorActual), "Esperando su jugada...");
 	}
 
 	public void mostrarPuntos() throws RemoteException {
 		panelRegistro.agregar(PanelRegistro.Tipo.PUNTOS,
-				html(this.getNombreJugadorActual()) + " cerró la ronda", tablaPuntos());
+				Html.escapar(this.getNombreJugadorActual()) + " cerró la ronda", tablaPuntos());
 	}
 
 	private String tablaPuntos() throws RemoteException {
 		StringBuilder tabla = new StringBuilder("<table cellpadding='1' cellspacing='0'>");
 		for (Jugador jugador : this.getJugadores()) {
-			tabla.append("<tr><td>").append(html(jugador.getNombre())).append("</td>")
+			tabla.append("<tr><td>").append(Html.escapar(jugador.getNombre())).append("</td>")
 					.append("<td align='right'>&nbsp;&nbsp;<b>").append(jugador.getPuntos()).append("</b> pts</td></tr>");
 		}
 		return tabla.append("</table>").toString();
-	}
-
-	private static String html(String texto) {
-		return texto.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
 	}
 
 	private void cartaManoPresionada(int numeroCarta) throws RemoteException {
@@ -269,13 +265,13 @@ public class Vista2D extends VistaBase {
 
 	@Override
 	public void jugadorGano(String nombre) throws RemoteException {
-		panelRegistro.agregar(PanelRegistro.Tipo.INFO, html(nombre) + " ganó la partida",
+		panelRegistro.agregar(PanelRegistro.Tipo.INFO, Html.escapar(nombre) + " ganó la partida",
 				"Puntajes finales:" + tablaPuntos());
 	}
 
 	@Override
 	public void jugadorPerdio(String nombre) {
-		panelRegistro.agregar(PanelRegistro.Tipo.INFO, html(nombre) + " quedó fuera",
+		panelRegistro.agregar(PanelRegistro.Tipo.INFO, Html.escapar(nombre) + " quedó fuera",
 				"Llegó a 100 puntos y ya no juega esta partida.");
 	}
 
@@ -292,7 +288,7 @@ public class Vista2D extends VistaBase {
 
 	@Override
 	protected void mostrarError(String mensaje) {
-		panelRegistro.agregar(PanelRegistro.Tipo.ERROR, "Error", html(mensaje));
+		panelRegistro.agregar(PanelRegistro.Tipo.ERROR, "Error", Html.escapar(mensaje));
 	}
 
 	public void logicaInicioAdicional() {
@@ -301,7 +297,7 @@ public class Vista2D extends VistaBase {
 
 	public void sesionIniciada(String nombreJugador) {
 		setTitle("Chinchon 2D: " + nombreJugador + ": 0 puntos");
-		panelRegistro.agregar(PanelRegistro.Tipo.INFO, "¡Hola, " + html(nombreJugador) + "!",
+		panelRegistro.agregar(PanelRegistro.Tipo.INFO, "¡Hola, " + Html.escapar(nombreJugador) + "!",
 				"Presioná «Listo para jugar» para empezar.");
 		setVisible(true);
 	}

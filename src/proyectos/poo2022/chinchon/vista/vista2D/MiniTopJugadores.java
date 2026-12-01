@@ -16,8 +16,8 @@ public class MiniTopJugadores extends JFrame {
 
 	public MiniTopJugadores(String topString) {
 		super("Top de Jugadores");
-		// Convertir saltos de línea en <br>
-		String topHtml = "<html>" + topString.replace("\n", "<br>") + "</html>";
+		// se escapa antes de convertir los saltos de línea en <br>
+		String topHtml = "<html>" + Html.escapar(topString).replace("\n", "<br>") + "</html>";
 		this.topString = topHtml;
 		prepararPantalla();
 	}
