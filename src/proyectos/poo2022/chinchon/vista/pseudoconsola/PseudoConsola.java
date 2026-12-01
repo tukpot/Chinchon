@@ -150,9 +150,6 @@ public class PseudoConsola extends VistaBase {
 				this.elegirDescarte(inputConsola());
 				break;
 
-			case REGISTRANDO_JUGADOR:
-				break;
-
 			case ELIGIENDO_MAZO_O_PILA:
 				this.eligiendoMazoOPila(inputConsola());
 				break;
@@ -278,10 +275,6 @@ public class PseudoConsola extends VistaBase {
 				this.println("Ingrese la posición de la carta que desea descartar.");
 				if (puedeCerrarRonda())
 					this.println("También puede ingresar 0 si desea cerrar la ronda.");
-				break;
-
-			case REGISTRANDO_JUGADOR:
-				this.println("Ingrese su nombre de jugador:");
 				break;
 
 			case GANO:
