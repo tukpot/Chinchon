@@ -47,8 +47,20 @@ public class Mazo extends PilaCartas {
 		}
 	}
 
-	public void reutilizarPilaDescarte() {
+	/**
+	 * Rearma el mazo con las cartas de la pila de descarte, menos su tope, que
+	 * queda en la pila. El mazo resultante se baraja.
+	 */
+	public void reutilizarPilaDescarte(PilaCartas pilaDescarte) {
+		if (pilaDescarte.getCantidadCartas() < 2)
+			return;
 
+		Carta tope = pilaDescarte.tomarCartaTope();
+		while (pilaDescarte.getCantidadCartas() > 0) {
+			this.añadirCarta(pilaDescarte.tomarCartaTope());
+		}
+		pilaDescarte.añadirCarta(tope);
+		this.barajar();
 	}
 
 }

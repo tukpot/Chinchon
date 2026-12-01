@@ -36,7 +36,8 @@ public class Juego extends ObservableRemoto implements IJuego {
 		if (jugador == null || jugador != this.getJugadorActual())
 			return;
 
-		this.ronda.tomarTopeMazo(jugador);
+		if (!this.ronda.tomarTopeMazo(jugador))
+			return;
 		this.notificarObservadores(Evento.DESCARTAR_O_CERRAR);
 	}
 

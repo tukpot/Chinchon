@@ -46,8 +46,14 @@ public class Ronda {
 																	// descartó
 	}
 
-	public void tomarTopeMazo(Jugador jugadorQueToma) {
+	public boolean tomarTopeMazo(Jugador jugadorQueToma) {
+		if (this.mazo.getCantidadCartas() == 0)
+			this.mazo.reutilizarPilaDescarte(this.pilaDescarte);
+		if (this.mazo.getCantidadCartas() == 0)
+			return false;
+
 		jugadorQueToma.tomarCartaMazo(this.mazo);
+		return true;
 	}
 
 	public void descartar(int cartaElegida, Jugador jugadorQueDescarta) {
