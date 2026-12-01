@@ -31,8 +31,9 @@ public class Juego extends ObservableRemoto implements IJuego {
 
 	public void setListoParaJugar(int jugador, boolean estaListo) throws RemoteException {
 		Jugador jugadorListo = this.getJugador(jugador);
-		jugadorListo.setListoParaJugar(true);
-		this.empezarAJugar();
+		jugadorListo.setListoParaJugar(estaListo);
+		if (estaListo)
+			this.empezarAJugar();
 	}
 
 	public void tomarTopeMazo(int jugadorQueToma) throws RemoteException {
