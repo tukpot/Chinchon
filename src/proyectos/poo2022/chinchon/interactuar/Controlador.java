@@ -61,17 +61,17 @@ public class Controlador implements IControladorRemoto {
 				break;
 
 			case DESCARTAR_O_CERRAR:
-				if (this.idJugador == this.getJugadorActual().getId())
+				if (this.esMiTurno()) {
 					vista.descartarOCerrar();
-				else {
+				} else {
 					vista.bloquear();
 				}
 				vista.actualizarManoYPila();
 				break;
 
 			case NUEVO_TURNO:
-				if (this.idJugador == this.getJugadorActual().getId()) {
-					this.nuevoTurno();
+				if (this.esMiTurno()) {
+					vista.tomarDeMazoOPila();
 				} else {
 					vista.bloquear();
 				}
@@ -171,12 +171,9 @@ public class Controlador implements IControladorRemoto {
 		this.modelo.setListoParaJugar(this.idJugador, listo);
 	}
 
-	private void nuevoTurno() throws RemoteException {
-		if (this.idJugador == this.modelo.getJugadorActual().getId()) {
-			this.vista.tomarDeMazoOPila();
-		} else {
-			this.vista.bloquear();
-		}
+	private boolean esMiTurno() throws RemoteException {
+		Jugador jugadorActual = this.modelo.getJugadorActual();
+		return jugadorActual != null && jugadorActual.getId() == this.idJugador;
 	}
 
 	public void terminarRonda() throws RemoteException {

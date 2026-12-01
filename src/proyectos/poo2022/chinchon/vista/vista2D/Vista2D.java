@@ -179,14 +179,15 @@ public class Vista2D extends VistaBase {
 
 	public void bloquear() throws RemoteException {
 		this.setEstadoActual(EstadoPrograma.ESPERANDO_TURNO);
-		this.labelJugadorActual.setText("Es turno del jugador: " + this.getJugadorActual().getNombre());
+		String nombreJugadorActual = this.getNombreJugadorActual();
+		this.labelJugadorActual.setText("Es turno del jugador: " + nombreJugadorActual);
 		panelRegistro.agregar(PanelRegistro.Tipo.ESPERA,
-				"Turno de " + html(this.getJugadorActual().getNombre()), "Esperando su jugada...");
+				"Turno de " + html(nombreJugadorActual), "Esperando su jugada...");
 	}
 
 	public void mostrarPuntos() throws RemoteException {
 		panelRegistro.agregar(PanelRegistro.Tipo.PUNTOS,
-				html(this.getJugadorActual().getNombre()) + " cerró la ronda", tablaPuntos());
+				html(this.getNombreJugadorActual()) + " cerró la ronda", tablaPuntos());
 	}
 
 	private String tablaPuntos() throws RemoteException {

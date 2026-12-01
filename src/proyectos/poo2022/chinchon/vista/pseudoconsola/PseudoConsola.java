@@ -104,7 +104,7 @@ public class PseudoConsola extends VistaBase {
 	}
 
 	public void mostrarPuntos() throws RemoteException {
-		this.println("El jugador [" + this.getJugadorActual().getNombre() + "] ha cerrado la ronda.");
+		this.println("El jugador [" + this.getNombreJugadorActual() + "] ha cerrado la ronda.");
 		Jugador[] jugadores = this.getJugadores();
 		for (Jugador jugador : jugadores) {
 			this.println("Jugador : [" + jugador.getNombre() + "]");
@@ -156,7 +156,7 @@ public class PseudoConsola extends VistaBase {
 				break;
 
 			case ESPERANDO_TURNO:
-				println("Está jugando el jugador [" + this.getJugadorActual().getNombre() + "].");
+				println("Está jugando el jugador [" + this.getNombreJugadorActual() + "].");
 				println("Por favor, espere su turno.");
 				// Esto se vuelve a escribir por el clear que se hace de forma incondicional
 				break;
@@ -295,7 +295,7 @@ public class PseudoConsola extends VistaBase {
 				break;
 
 			case ESPERANDO_TURNO:
-				this.println("Está jugando el jugador [" + this.getJugadorActual().getNombre() + "].");
+				this.println("Está jugando el jugador [" + this.getNombreJugadorActual() + "].");
 				this.println("Por favor, espere su turno.");
 				break;
 

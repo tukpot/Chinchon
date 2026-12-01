@@ -84,6 +84,12 @@ public abstract class VistaBase extends JFrame implements IVista {
         return this.controlador.getJugadorActual();
     }
 
+    /** Nombre del jugador que tiene el turno (puede no haber uno si la ronda no empezó). */
+    public final String getNombreJugadorActual() throws RemoteException {
+        Jugador jugadorActual = this.getJugadorActual();
+        return jugadorActual == null ? "otro jugador" : jugadorActual.getNombre();
+    }
+
     public final Jugador[] getJugadores() throws RemoteException {
         return this.controlador.getJugadores();
     }
