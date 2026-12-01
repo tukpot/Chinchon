@@ -20,6 +20,7 @@ public class PseudoConsola extends VistaBase {
 	 * 
 	 */
 	private static final long serialVersionUID = 1L;
+	private static final String TITULO = "Chinchón (consola)";
 	private JPanel contentPane;
 	private JTextField edit_input;
 	private JTextArea memo_display;
@@ -31,7 +32,7 @@ public class PseudoConsola extends VistaBase {
 	public PseudoConsola(Controlador controlador) {
 		super(controlador);
 		setFont(new Font("Monospaced", Font.PLAIN, 12));
-		setTitle("Chinchón :-)");
+		setTitle(TITULO);
 		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 		setBounds(100, 100, 733, 424);
 		contentPane = new JPanel();
@@ -260,6 +261,7 @@ public class PseudoConsola extends VistaBase {
 			case ESPERANDO_LISTO_PARA_JUGAR:
 				this.println("Opciones:");
 				this.println("1. Prepararse para jugar.");
+				this.println("2. Todavía no estoy listo.");
 				break;
 
 			case ESPERANDO_TURNO:
@@ -333,7 +335,7 @@ public class PseudoConsola extends VistaBase {
 
 	@Override
 	public void sesionIniciada(String nombreJugador) throws RemoteException {
-		setTitle("Chinchon 2D: " + nombreJugador + ": 0 puntos");
+		setTitle(TITULO + ": " + nombreJugador);
 		setVisible(true);
 		this.mostrarMenu(false, true);
 	}
