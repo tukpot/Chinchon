@@ -45,11 +45,11 @@ Cada argumento abre un cliente con la vista indicada: `2d` (vista gráfica) o `c
 
 #### Varios procesos: `multijugador-local.sh`
 
-El script [`multijugador-local.sh`](src/proyectos/poo2022/chinchon/ejecutables/multijugador-local.sh) compila el proyecto, levanta el servidor y abre N clientes gráficos, cada uno en su propio proceso, igual que en una partida en red:
+El script [`scripts/multijugador-local.sh`](scripts/multijugador-local.sh) compila el proyecto, levanta el servidor y abre N clientes gráficos, cada uno en su propio proceso, igual que en una partida en red:
 
 ```bash
-./src/proyectos/poo2022/chinchon/ejecutables/multijugador-local.sh      # 2 clientes
-./src/proyectos/poo2022/chinchon/ejecutables/multijugador-local.sh 3    # 3 clientes
+./scripts/multijugador-local.sh      # 2 clientes
+./scripts/multijugador-local.sh 3    # 3 clientes
 ```
 
 Cada cliente pregunta dos cosas al abrirse:

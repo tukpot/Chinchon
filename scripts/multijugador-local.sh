@@ -1,6 +1,6 @@
 #!/bin/bash
 # Compila el proyecto, levanta el servidor y abre N clientes gráficos en esta PC.
-# Uso: ./multijugador-local.sh [cantidad_de_clientes]   (default: 2)
+# Uso: ./scripts/multijugador-local.sh [cantidad_de_clientes]   (default: 2)
 #
 # En los diálogos de cada cliente:
 #   - Puerto del cliente: uno distinto para cada uno (9999, 9998, ...)
@@ -16,7 +16,7 @@
 set -euo pipefail
 
 CLIENTES="${1:-2}"
-RAIZ="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../../.." && pwd)"
+RAIZ="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$RAIZ"
 
 CP="bin:lib/*"
