@@ -16,9 +16,6 @@ import java.rmi.RemoteException;
 
 public class PseudoConsola extends VistaBase {
 
-	/**
-	 * 
-	 */
 	private static final long serialVersionUID = 1L;
 	private static final String TITULO = "Chinchón (consola)";
 	private static final int SEPARACION = 10;
@@ -299,7 +296,6 @@ public class PseudoConsola extends VistaBase {
 	@Override
 	public void esperarNuevaRonda() throws RemoteException {
 		this.setEstadoActual(EstadoPrograma.ESPERANDO_LISTO_PARA_JUGAR);
-		// this.botonAccion.setText("Listo para jugar");
 		this.mostrarMenu(false, false);
 	}
 
@@ -317,7 +313,7 @@ public class PseudoConsola extends VistaBase {
 
 	@Override
 	public void logicaInicioAdicional() {
-		// no hacer nada xD
+		// esta vista no necesita nada más al arrancar
 	}
 
 	@Override

@@ -282,7 +282,7 @@ public class Vista2D extends VistaBase {
 	}
 
 	public void logicaInicioAdicional() {
-		// no hacer nada xD
+		// esta vista no necesita nada más al arrancar
 	}
 
 	public void sesionIniciada(String nombreJugador) {

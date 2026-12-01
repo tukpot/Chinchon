@@ -68,7 +68,6 @@ public class Controlador implements IControladorRemoto {
 				break;
 
 			case RONDA_TERMINADA:
-				// this.vista.actualizarPuntaje();
 				this.vista.mostrarPuntos();
 				this.vista.esperarNuevaRonda();
 				// no se refrescan mano y pila: la ronda ya terminó

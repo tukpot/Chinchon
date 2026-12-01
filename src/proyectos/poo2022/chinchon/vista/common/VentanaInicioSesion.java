@@ -19,9 +19,6 @@ public class VentanaInicioSesion extends JFrame {
     private JTextField textUsuario;
     private JButton btnIniciar;
 
-    /**
-     * Create the frame.
-     */
     public VentanaInicioSesion() {
         setResizable(false);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
