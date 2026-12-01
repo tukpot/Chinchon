@@ -17,18 +17,6 @@ public class Controlador implements IControladorRemoto {
 	private int idJugador;
 	private boolean eliminado = false;
 
-	public <T extends IObservableRemoto> Controlador(T modelo) {
-		try {
-			this.setModeloRemoto(modelo);
-		} catch (RemoteException e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
-		}
-	}
-
-	public Controlador() {
-	}
-
 	@Override
 	public void actualizar(IObservableRemoto arg0, Object arg1) throws RemoteException {
 
