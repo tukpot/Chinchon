@@ -68,7 +68,7 @@ public class Juego extends ObservableRemoto implements IJuego {
 
 	public void nuevaRonda() throws RemoteException {
 		ArrayList<Jugador> listaJugadores = new ArrayList<>(jugadores.values());
-		int numeroJugadorMano = (int) (Math.random() * (jugadores.size() - 1));
+		int numeroJugadorMano = (int) (Math.random() * listaJugadores.size());
 		this.ronda = new Ronda(numeroJugadorMano, listaJugadores);
 		this.notificarObservadores(Evento.NUEVO_TURNO);
 	}
