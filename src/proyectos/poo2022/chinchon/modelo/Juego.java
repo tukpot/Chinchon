@@ -2,15 +2,18 @@ package proyectos.poo2022.chinchon.modelo;
 
 import java.rmi.RemoteException;
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 import ar.edu.unlu.rmimvc.observer.ObservableRemoto;
 import proyectos.poo2022.chinchon.enumerados.Evento;
 import proyectos.poo2022.chinchon.interactuar.*;
 
 public class Juego extends ObservableRemoto implements IJuego {
-	private HashMap<Integer, Jugador> jugadores = new HashMap<>();
+	private static final int PUNTOS_PARA_PERDER = 100;
+
+	private Map<Integer, Jugador> jugadores = new LinkedHashMap<>();
 	private Ronda ronda;
 
 	public int conectarJugador(String nombre) {
@@ -56,10 +59,10 @@ public class Juego extends ObservableRemoto implements IJuego {
 	}
 
 	private void nuevaRonda() throws RemoteException {
-		ArrayList<Jugador> listaJugadores = new ArrayList<>(jugadores.values());
-		for (Jugador jugador : listaJugadores) {
+		for (Jugador jugador : this.jugadores.values()) {
 			jugador.setListoParaJugar(false);
 		}
+		List<Jugador> listaJugadores = this.getJugadoresActivos();
 		int numeroJugadorMano = (int) (Math.random() * listaJugadores.size());
 		this.ronda = new Ronda(numeroJugadorMano, listaJugadores);
 		this.notificarObservadores(Evento.NUEVO_TURNO);
@@ -89,12 +92,13 @@ public class Juego extends ObservableRemoto implements IJuego {
 		if (this.hayRondaEnCurso())
 			return;
 
-		if (this.jugadores.size() < 2) {
+		List<Jugador> activos = this.getJugadoresActivos();
+		if (activos.size() < 2) {
 			System.out.println("no hay suficientes jugadores para empezar");
 			return;
 		}
 
-		for (Jugador jugador : this.jugadores.values()) {
+		for (Jugador jugador : activos) {
 			if (!jugador.getListoParaJugar()) {
 				System.out.println("el jugador [" + jugador.getNombre() + "] aún no está listo");
 				return;
@@ -104,17 +108,23 @@ public class Juego extends ObservableRemoto implements IJuego {
 		this.nuevaRonda();
 	}
 
-	private void eliminarPerdedor(Jugador perdedor) throws RemoteException {
-		EventoConPayload eventoPerder = new EventoConPayload(Evento.PERDISTE, perdedor.getId(),
-				perdedor.getNombre());
-		this.notificarObservadores(eventoPerder);
-		this.jugadores.remove(perdedor.getId());
+	private List<Jugador> getJugadoresActivos() {
+		List<Jugador> activos = new ArrayList<>();
+		for (Jugador jugador : this.jugadores.values()) {
+			if (!jugador.estaEliminado())
+				activos.add(jugador);
+		}
+		return activos;
 	}
 
-	private void declararGanador(Jugador ganador) throws RemoteException {
-		EventoConPayload eventoGanar = new EventoConPayload(Evento.GANASTE, ganador.getId(), ganador.getNombre());
-		this.notificarObservadores(eventoGanar);
-		// guardar jugador en el top de ganadores
+	private static EventoConPayload eventoDeJugador(Evento evento, Jugador jugador) {
+		return new EventoConPayload(evento, jugador.getId(), jugador.getNombre());
+	}
+
+	private void notificar(List<Object> eventos) throws RemoteException {
+		for (Object evento : eventos) {
+			this.notificarObservadores(evento);
+		}
 	}
 
 	public void terminarRonda(int idJugadorQueCierra) throws RemoteException {
@@ -123,25 +133,63 @@ public class Juego extends ObservableRemoto implements IJuego {
 			return;
 
 		TopJugadores.getInstancia().agregarJugador(jugadorQueCierra);
+		List<Object> eventos = new ArrayList<>();
+		eventos.add(Evento.RONDA_TERMINADA);
+
 		if (jugadorQueCierra.getMano().esChinchon()) {
-			declararGanador(jugadorQueCierra);
+			eventos.add(eventoDeJugador(Evento.GANASTE, jugadorQueCierra));
+			this.notificar(eventos);
 			return;
 		}
 
 		this.ronda.sumarPuntos(jugadorQueCierra);
-		this.notificarObservadores(Evento.RONDA_TERMINADA);
-		for (Jugador jugador : this.jugadores.values()) {
-			if (jugador.getPuntos() >= 100) {
-				eliminarPerdedor(jugador);
-			}
-		}
-		if (this.getCantidadJugadores() < 2) {
-			declararGanador(this.getJugadores()[0]);
-		}
+		Jugador ganador = this.eliminarPerdedores(eventos);
+		if (ganador != null)
+			eventos.add(eventoDeJugador(Evento.GANASTE, ganador));
+		this.notificar(eventos);
 	}
 
+	/**
+	 * Elimina a los que jugaron la ronda y llegaron a PUNTOS_PARA_PERDER, y
+	 * agrega un PERDISTE por cada uno. Si queda un solo jugador en pie, lo
+	 * devuelve como ganador. Si llegaron todos a la vez, gana el que tenga
+	 * menos puntos (ante igualdad, el primero en el orden de la ronda) y no se
+	 * lo elimina. Devuelve null si la partida sigue.
+	 */
+	private Jugador eliminarPerdedores(List<Object> eventos) {
+		List<Jugador> perdedores = new ArrayList<>();
+		List<Jugador> enPie = new ArrayList<>();
+		for (Jugador jugador : this.ronda.getJugadores()) {
+			if (jugador.getPuntos() >= PUNTOS_PARA_PERDER)
+				perdedores.add(jugador);
+			else
+				enPie.add(jugador);
+		}
+
+		Jugador ganador = null;
+		if (enPie.size() == 1) {
+			ganador = enPie.get(0);
+		} else if (enPie.isEmpty()) {
+			ganador = perdedores.get(0);
+			for (Jugador perdedor : perdedores) {
+				if (perdedor.getPuntos() < ganador.getPuntos())
+					ganador = perdedor;
+			}
+			perdedores.remove(ganador);
+		}
+
+		for (Jugador perdedor : perdedores) {
+			perdedor.setEliminado(true);
+			eventos.add(eventoDeJugador(Evento.PERDISTE, perdedor));
+		}
+		return ganador;
+	}
+
+	/**
+	 * Cantidad de jugadores que siguen en la partida (no eliminados).
+	 */
 	public int getCantidadJugadores() {
-		return this.jugadores.size();
+		return this.getJugadoresActivos().size();
 	}
 
 	public Jugador getJugador(int idJugador) {

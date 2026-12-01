@@ -1,6 +1,7 @@
 package proyectos.poo2022.chinchon.modelo;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -38,6 +39,10 @@ public class Ronda {
 
 	public Jugador getJugadorActual() {
 		return this.jugadores.get(jugadorActual);
+	}
+
+	public List<Jugador> getJugadores() {
+		return Collections.unmodifiableList(this.jugadores);
 	}
 
 	public boolean estaTerminada() {

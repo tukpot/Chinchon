@@ -13,6 +13,7 @@ public class Jugador implements Serializable {
 	private int puntos = 0;
 	private String nombre;
 	private boolean listoParaJugar = false;
+	private boolean eliminado = false;
 
 	public Jugador(String nombre) {
 		this.nombre = nombre;
@@ -51,6 +52,18 @@ public class Jugador implements Serializable {
 
 	public boolean getListoParaJugar() {
 		return this.listoParaJugar;
+	}
+
+	/**
+	 * Un jugador eliminado llegó a 100 puntos: sigue conectado (y se lo puede
+	 * consultar), pero no juega más rondas en esta partida.
+	 */
+	public boolean estaEliminado() {
+		return this.eliminado;
+	}
+
+	void setEliminado(boolean eliminado) {
+		this.eliminado = eliminado;
 	}
 
 	protected void resetMano() {
