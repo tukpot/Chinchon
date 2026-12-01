@@ -5,64 +5,51 @@ import java.io.Serializable;
 import proyectos.poo2022.chinchon.enumerados.Evento;
 
 public class EventoConPayload implements Serializable {
-    private Evento evento;
-    private int datoNumerico;
-    private boolean esValidoElDatoNumerico = false;
-    private Object objetoPayload = null;
-    private Class<?> claseDelPayload = null;
+	private static final long serialVersionUID = 1L;
 
-    public EventoConPayload(Evento evento, int datoNumerico, Object objetoPayload) {
-        this.evento = evento;
-        this.datoNumerico = datoNumerico;
-        this.esValidoElDatoNumerico = true;
-        this.objetoPayload = objetoPayload;
-        if (objetoPayload != null) {
-            this.claseDelPayload = objetoPayload.getClass();
-        }
-    }
+	private Evento evento;
+	private int datoNumerico;
+	private boolean esValidoElDatoNumerico = false;
+	private Object objetoPayload = null;
 
-    public EventoConPayload(Evento evento, int datoNumerico) {
-        this.evento = evento;
-        this.datoNumerico = datoNumerico;
-        this.esValidoElDatoNumerico = true;
-    }
+	public EventoConPayload(Evento evento, int datoNumerico, Object objetoPayload) {
+		this.evento = evento;
+		this.datoNumerico = datoNumerico;
+		this.esValidoElDatoNumerico = true;
+		this.objetoPayload = objetoPayload;
+	}
 
-    public EventoConPayload(Evento evento, Object objetoPayload) {
-        this.evento = evento;
-        this.objetoPayload = objetoPayload;
-        if (objetoPayload != null) {
-            this.claseDelPayload = objetoPayload.getClass();
-        }
-    }
+	public EventoConPayload(Evento evento, int datoNumerico) {
+		this.evento = evento;
+		this.datoNumerico = datoNumerico;
+		this.esValidoElDatoNumerico = true;
+	}
 
-    public EventoConPayload(Evento evento) {
-        this.evento = evento;
-    }
+	public EventoConPayload(Evento evento, Object objetoPayload) {
+		this.evento = evento;
+		this.objetoPayload = objetoPayload;
+	}
 
-    public Evento getEvento() {
-        return evento;
-    }
+	public EventoConPayload(Evento evento) {
+		this.evento = evento;
+	}
 
-    public int getDatoNumerico() {
-        if (!esValidoElDatoNumerico) {
-            throw new IllegalStateException("El dato numerico no es valido para este evento");
-        }
-        return datoNumerico;
-    }
+	public Evento getEvento() {
+		return evento;
+	}
 
-    public boolean esValidoElDatoNumerico() {
-        return esValidoElDatoNumerico;
-    }
+	public int getDatoNumerico() {
+		if (!esValidoElDatoNumerico) {
+			throw new IllegalStateException("El dato numerico no es valido para este evento");
+		}
+		return datoNumerico;
+	}
 
-    public Object getObjetoPayload() {
-        return objetoPayload;
-    }
+	public boolean esValidoElDatoNumerico() {
+		return esValidoElDatoNumerico;
+	}
 
-    public Class<?> getClaseDelPayload() {
-        return claseDelPayload;
-    }
-
-    public boolean esPayloadDeTipo(Class<?> tipoEsperado) {
-        return claseDelPayload != null && tipoEsperado.isAssignableFrom(claseDelPayload);
-    }
+	public Object getObjetoPayload() {
+		return objetoPayload;
+	}
 }

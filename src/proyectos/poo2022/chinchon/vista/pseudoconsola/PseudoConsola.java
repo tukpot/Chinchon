@@ -1,83 +1,72 @@
 package proyectos.poo2022.chinchon.vista.pseudoconsola;
 
+import java.awt.*;
+import java.rmi.RemoteException;
+
+import javax.swing.*;
+import javax.swing.border.EmptyBorder;
+
 import proyectos.poo2022.chinchon.enumerados.EstadoPrograma;
-import proyectos.poo2022.chinchon.enumerados.Palo;
 import proyectos.poo2022.chinchon.interactuar.Controlador;
 import proyectos.poo2022.chinchon.modelo.Carta;
 import proyectos.poo2022.chinchon.modelo.Jugador;
 import proyectos.poo2022.chinchon.modelo.Mano;
 import proyectos.poo2022.chinchon.utilidades.MetodosUtiles;
-import proyectos.poo2022.chinchon.vista.IVista;
 import proyectos.poo2022.chinchon.vista.common.VistaBase;
-
-import javax.swing.*;
-import javax.swing.border.EmptyBorder;
-import java.awt.*;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
-import java.rmi.RemoteException;
 
 public class PseudoConsola extends VistaBase {
 
-	/**
-	 * 
-	 */
 	private static final long serialVersionUID = 1L;
-	private JPanel contentPane;
+	private static final String TITULO = "Chinchón (consola)";
+	private static final int SEPARACION = 10;
+	private static final int ANCHO_COLUMNA_DERECHA = 149;
+
 	private JTextField edit_input;
 	private JTextArea memo_display;
 	private JButton butt_enter;
 	private JTextArea display_mano_y_pila;
-	private EstadoPrograma estadoActual = EstadoPrograma.ESPERANDO_LISTO_PARA_JUGAR;
+	// lo cambian los callbacks de RMI y lo lee el botón Enter en el EDT
+	private volatile EstadoPrograma estadoActual = EstadoPrograma.ESPERANDO_LISTO_PARA_JUGAR;
 
 	public PseudoConsola(Controlador controlador) {
 		super(controlador);
-		setFont(new Font("Monospaced", Font.PLAIN, 12));
-		setTitle("Chinchón :-)");
+		setTitle(TITULO);
 		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 		setBounds(100, 100, 733, 424);
-		contentPane = new JPanel();
-		contentPane.setBorder(new EmptyBorder(5, 5, 5, 5));
 
+		// pantalla de mensajes al centro, mano y pila a la derecha y la barra de
+		// comandos abajo
+		JPanel contentPane = new JPanel(new BorderLayout(SEPARACION, SEPARACION));
+		contentPane.setBorder(new EmptyBorder(SEPARACION, SEPARACION, SEPARACION, SEPARACION));
 		setContentPane(contentPane);
-		contentPane.setLayout(null);
-
-		JScrollPane scrollPane = new JScrollPane();
-		scrollPane.setBounds(10, 10, 540, 319);
-		contentPane.add(scrollPane);
 
 		this.memo_display = new JTextArea();
-		scrollPane.setViewportView(memo_display);
 		memo_display.setEditable(false);
 		memo_display.setFont(new Font("Monospaced", Font.PLAIN, 16));
-
-		this.edit_input = new JTextField();
-		edit_input.setFont(new Font("Monospaced", Font.PLAIN, 16));
-		edit_input.setBounds(10, 339, 540, 38);
-		contentPane.add(edit_input);
-		edit_input.setColumns(10);
-
-		this.butt_enter = new JButton("Enter");
-		butt_enter.addActionListener(new ActionListener() {
-			public void actionPerformed(ActionEvent e) {
-				try {
-					enterPresionado();
-				} catch (RemoteException e1) {
-					// TODO Auto-generated catch block
-					e1.printStackTrace();
-				}
-				limpiarBarraComandos();
-			}
-		});
-		butt_enter.setBounds(560, 339, 149, 38);
-		contentPane.add(butt_enter);
+		contentPane.add(new JScrollPane(memo_display), BorderLayout.CENTER);
 
 		display_mano_y_pila = new JTextArea();
 		display_mano_y_pila.setFont(new Font("Monospaced", Font.PLAIN, 14));
-		display_mano_y_pila.setBounds(560, 10, 149, 319);
-		contentPane.add(display_mano_y_pila);
 		display_mano_y_pila.setEditable(false);
 		display_mano_y_pila.setLineWrap(true);
+		display_mano_y_pila.setPreferredSize(new Dimension(ANCHO_COLUMNA_DERECHA, 0));
+		contentPane.add(display_mano_y_pila, BorderLayout.EAST);
+
+		JPanel barraComandos = new JPanel(new BorderLayout(SEPARACION, 0));
+		contentPane.add(barraComandos, BorderLayout.SOUTH);
+
+		this.edit_input = new JTextField();
+		edit_input.setFont(new Font("Monospaced", Font.PLAIN, 16));
+		edit_input.setColumns(10);
+		barraComandos.add(edit_input, BorderLayout.CENTER);
+
+		this.butt_enter = new JButton("Enter");
+		butt_enter.setPreferredSize(new Dimension(ANCHO_COLUMNA_DERECHA, 38));
+		butt_enter.addActionListener(e -> {
+			ejecutarAccionRemota(this::enterPresionado);
+			limpiarBarraComandos();
+		});
+		barraComandos.add(butt_enter, BorderLayout.EAST);
 	}
 
 	@Override
@@ -104,7 +93,7 @@ public class PseudoConsola extends VistaBase {
 	}
 
 	public void mostrarPuntos() throws RemoteException {
-		this.println("El jugador [" + this.getJugadorActual().getNombre() + "] ha cerrado la ronda.");
+		this.println("El jugador [" + this.getNombreJugadorActual() + "] ha cerrado la ronda.");
 		Jugador[] jugadores = this.getJugadores();
 		for (Jugador jugador : jugadores) {
 			this.println("Jugador : [" + jugador.getNombre() + "]");
@@ -114,12 +103,22 @@ public class PseudoConsola extends VistaBase {
 
 	public void perder() throws RemoteException {
 		setEstadoActual(EstadoPrograma.PERDIO);
-		this.mostrarMenu(false, true);
+		this.mostrarMenu(false, false);
 	}
 
 	public void ganar() throws RemoteException {
 		this.setEstadoActual(EstadoPrograma.GANO);
-		this.mostrarMenu(false, true);
+		this.mostrarMenu(false, false);
+	}
+
+	@Override
+	public void jugadorGano(String nombre) {
+		this.println("El jugador [" + nombre + "] ganó la partida.");
+	}
+
+	@Override
+	public void jugadorPerdio(String nombre) {
+		this.println("El jugador [" + nombre + "] llegó a 100 puntos y quedó fuera.");
 	}
 
 	private void setEstadoActual(EstadoPrograma nuevoEstado) {
@@ -135,11 +134,7 @@ public class PseudoConsola extends VistaBase {
 			return;
 		}
 
-		switch ((EstadoPrograma) this.estadoActual) {
-			default:
-				mostrarMenu(false, true);
-				break;
-
+		switch (this.estadoActual) {
 			case ESPERANDO_LISTO_PARA_JUGAR:
 				this.cambiarListoParaJugar(inputConsola());
 				break;
@@ -148,20 +143,15 @@ public class PseudoConsola extends VistaBase {
 				this.elegirDescarte(inputConsola());
 				break;
 
-			case REGISTRANDO_JUGADOR:
-				break;
-
 			case ELIGIENDO_MAZO_O_PILA:
 				this.eligiendoMazoOPila(inputConsola());
 				break;
 
-			case ESPERANDO_TURNO:
-				println("Está jugando el jugador [" + this.getJugadorActual().getNombre() + "].");
-				println("Por favor, espere su turno.");
-				// Esto se vuelve a escribir por el clear que se hace de forma incondicional
+			default:
+				// esperando turno, ganó o perdió: se vuelve a mostrar dónde está
+				mostrarMenu(false, false);
 				break;
 		}
-
 	}
 
 	private void elegirDescarte(String cartaDescartar) throws RemoteException {
@@ -191,12 +181,13 @@ public class PseudoConsola extends VistaBase {
 	}
 
 	private int getCantidadCartas() throws RemoteException {
-		return this.getJugador().getMano().getCantidadCartas();
+		Mano mano = this.getMano();
+		return mano == null ? 0 : mano.getCantidadCartas();
 	}
 
 	private void cambiarListoParaJugar(String opcion) throws RemoteException {
 		this.clear();
-		switch ((String) opcion) {
+		switch (opcion) {
 			case "1":
 				this.println("Usted está listo para jugar.");
 				this.setListoParaJugar(true);
@@ -212,60 +203,30 @@ public class PseudoConsola extends VistaBase {
 		}
 	}
 
-	public void println(String textoAMostrar) {
-		this.memo_display.append(textoAMostrar + "\n");
-	}
-
-	public void println(int numeroAMostrar) {
-		this.println("" + numeroAMostrar);
-	}
-
-	public void println() {
-		this.println("");
-	}
-
-	private void print(String textoAMostrar) {
-		this.memo_display.setText(this.memo_display.getText() + textoAMostrar);
-	}
-
-	private void mostrarCarta(Carta carta) {
-		this.print(this.cartaAString(carta));
+	/*
+	 * La pantalla se escribe siempre encolando en el EDT: así se puede llamar
+	 * tanto desde los callbacks de RMI como desde el botón, y el orden de lo
+	 * escrito se respeta.
+	 */
+	private void println(String textoAMostrar) {
+		SwingUtilities.invokeLater(() -> this.memo_display.append(textoAMostrar + "\n"));
 	}
 
 	private void mostrarManoYPila() throws RemoteException {
-		this.display_mano_y_pila
-				.setText("Pila: \n" + this.cartaAString(this.getTopePila()) + "\n" + "Su mano:");
-		this.verMiMano();
-	}
-
-	private void verMiMano() throws RemoteException {
-		this.display_mano_y_pila.setText(
-				this.display_mano_y_pila.getText() + "\n" + manoAString(this.getJugador().getMano()));
-	}
-
-	private String manoAString(Mano mano) {
-		String textoSalida = "";
-		for (int i = 1; i <= mano.getCantidadCartas(); i++) {
-			textoSalida = textoSalida + String.valueOf(i) + ". ";
-			textoSalida = textoSalida + cartaAString(mano.getCarta(i));
-			textoSalida = textoSalida + "\n";
+		Mano mano = this.getMano();
+		if (mano == null) {
+			return;
 		}
-		return textoSalida;
+		String texto = "Pila: \n" + this.cartaAString(this.getTopePila()) + "\n" + "Su mano:" + "\n" + mano;
+		SwingUtilities.invokeLater(() -> this.display_mano_y_pila.setText(texto));
 	}
 
 	private String cartaAString(Carta carta) {
-		if (carta == null) {
-			return "[NO HAY CARTA/S]";
-		}
-		if (carta.getPalo() == Palo.COMODIN) {
-			return "[COMODÍN]";
-		}
-		String textoSalida = "[" + String.valueOf(carta.getNumero()) + " de " + carta.getPalo() + "]";
-		return textoSalida;
+		return carta == null ? "[NO HAY CARTA/S]" : carta.toString();
 	}
 
 	private void clear() {
-		this.memo_display.setText("");
+		SwingUtilities.invokeLater(() -> this.memo_display.setText(""));
 	}
 
 	private void limpiarBarraComandos() {
@@ -273,7 +234,8 @@ public class PseudoConsola extends VistaBase {
 	}
 
 	private boolean puedeCerrarRonda() throws RemoteException {
-		return this.getMano().esCerrable();
+		Mano mano = this.getMano();
+		return mano != null && mano.esCerrable();
 	}
 
 	private void mostrarMenu(boolean mostrarError, boolean limpiar) throws RemoteException {
@@ -287,10 +249,11 @@ public class PseudoConsola extends VistaBase {
 			case ESPERANDO_LISTO_PARA_JUGAR:
 				this.println("Opciones:");
 				this.println("1. Prepararse para jugar.");
+				this.println("2. Todavía no estoy listo.");
 				break;
 
 			case ESPERANDO_TURNO:
-				this.println("Está jugando el jugador [" + this.getJugadorActual().getNombre() + "].");
+				this.println("Está jugando el jugador [" + this.getNombreJugadorActual() + "].");
 				this.println("Por favor, espere su turno.");
 				break;
 
@@ -303,10 +266,6 @@ public class PseudoConsola extends VistaBase {
 				this.println("Ingrese la posición de la carta que desea descartar.");
 				if (puedeCerrarRonda())
 					this.println("También puede ingresar 0 si desea cerrar la ronda.");
-				break;
-
-			case REGISTRANDO_JUGADOR:
-				this.println("Ingrese su nombre de jugador:");
 				break;
 
 			case GANO:
@@ -330,26 +289,36 @@ public class PseudoConsola extends VistaBase {
 			this.tomarTopePilaDescarte();
 		} else {
 			this.mostrarMenu(true, true);
-
 		}
-		this.mostrarManoYPila();
+		// la mano y la pila se refrescan con el evento que manda el servidor
 	}
 
 	@Override
 	public void esperarNuevaRonda() throws RemoteException {
 		this.setEstadoActual(EstadoPrograma.ESPERANDO_LISTO_PARA_JUGAR);
-		// this.botonAccion.setText("Listo para jugar");
-		this.mostrarMenu(false, true);
+		this.mostrarMenu(false, false);
+	}
+
+	@Override
+	public void esperarNuevaPartida() throws RemoteException {
+		this.setEstadoActual(EstadoPrograma.ESPERANDO_LISTO_PARA_JUGAR);
+		this.println("La partida terminó.");
+		this.mostrarMenu(false, false);
+	}
+
+	@Override
+	protected void mostrarError(String mensaje) {
+		this.println("[ERROR] " + mensaje);
 	}
 
 	@Override
 	public void logicaInicioAdicional() {
-		// no hacer nada xD
+		// esta vista no necesita nada más al arrancar
 	}
 
 	@Override
-	public void sesionIniciada() throws RemoteException {
-		setTitle("Chinchon 2D: " + this.getJugador().getNombre() + ": 0 puntos");
+	public void sesionIniciada(String nombreJugador) throws RemoteException {
+		setTitle(TITULO + ": " + nombreJugador);
 		setVisible(true);
 		this.mostrarMenu(false, true);
 	}

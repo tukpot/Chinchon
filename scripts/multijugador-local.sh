@@ -1,6 +1,6 @@
 #!/bin/bash
 # Compila el proyecto, levanta el servidor y abre N clientes gráficos en esta PC.
-# Uso: ./multijugador-local.sh [cantidad_de_clientes]   (default: 2)
+# Uso: ./scripts/multijugador-local.sh [cantidad_de_clientes]   (default: 2)
 #
 # En los diálogos de cada cliente:
 #   - Puerto del cliente: uno distinto para cada uno (9999, 9998, ...)
@@ -8,7 +8,7 @@
 #
 # Para no pasar por los diálogos, MultijugadorLocal levanta servidor y clientes
 # en un solo proceso:
-#   java -cp "bin:lib/*" proyectos.poo2022.chinchon.mains.MultijugadorLocal [2d|consola ...]
+#   java -cp "bin:lib/*" proyectos.poo2022.chinchon.ejecutables.MultijugadorLocal [2d|consola ...]
 #
 # Cuando se cierran todos los clientes, el servidor se apaga solo
 # (no soporta desconexiones: con un cliente cerrado la partida no arranca).
@@ -16,20 +16,15 @@
 set -euo pipefail
 
 CLIENTES="${1:-2}"
-RAIZ="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../../.." && pwd)"
+RAIZ="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$RAIZ"
 
 CP="bin:lib/*"
-PAQUETE="proyectos.poo2022.chinchon.mains"
+PAQUETE="proyectos.poo2022.chinchon.ejecutables"
 # Sin esto, en KWin/Wayland (XWayland) las ventanas Swing se ven vacías
 export _JAVA_AWT_WM_NONREPARENTING=1
 
-echo ">> Compilando..."
-rm -rf bin
-javac -encoding UTF-8 -nowarn -cp "lib/*" -d bin \
-	$(find src -name "*.java") 2>&1 | grep -v "^Note:" || true
-# Las imágenes se cargan con getResource: tienen que estar en el classpath
-cp -r src/proyectos/poo2022/chinchon/vista/vista2D/imagenes bin/proyectos/poo2022/chinchon/vista/vista2D/
+./scripts/compilar.sh
 
 PIDS=()
 LOG_SERVIDOR="$(mktemp)"

@@ -1,5 +1,11 @@
 package proyectos.poo2022.chinchon.vista.vista2D;
 
+import java.awt.*;
+import java.rmi.RemoteException;
+
+import javax.swing.*;
+import javax.swing.border.EmptyBorder;
+
 import proyectos.poo2022.chinchon.enumerados.EstadoPrograma;
 import proyectos.poo2022.chinchon.interactuar.Controlador;
 import proyectos.poo2022.chinchon.modelo.Carta;
@@ -7,26 +13,25 @@ import proyectos.poo2022.chinchon.modelo.Jugador;
 import proyectos.poo2022.chinchon.modelo.Mano;
 import proyectos.poo2022.chinchon.vista.common.VistaBase;
 
-import javax.swing.*;
-import javax.swing.border.EmptyBorder;
-import java.awt.*;
-import java.rmi.RemoteException;
-
 public class Vista2D extends VistaBase {
 	private static final long serialVersionUID = 1L;
+	private static final String IMAGEN_FONDO = "imagenes/fondo.jpg";
+	private static final String CARPETA_CARTAS = "imagenes/cartas/";
+	/** Máximo de cartas en la mano: las 7 que se reparten más la que se toma. */
+	private static final int CARTAS_EN_MANO = 8;
 	private JPanel contentPane;
-	private JButton[] botonesCartasMano = new JButton[8];
+	private JButton[] botonesCartasMano = new JButton[CARTAS_EN_MANO];
 	private JButton botonPila;
 	private JButton botonMazo;
 	private JButton botonAccion;
 	private PanelRegistro panelRegistro;
 	private JLabel labelJugadorActual;
 
-	private EstadoPrograma estadoActual = EstadoPrograma.ESPERANDO_LISTO_PARA_JUGAR;
+	// lo cambian los callbacks de RMI y lo leen los botones en el EDT
+	private volatile EstadoPrograma estadoActual = EstadoPrograma.ESPERANDO_LISTO_PARA_JUGAR;
 
 	public Vista2D(Controlador controlador) {
 		super(controlador);
-		setFont(new Font("Monospaced", Font.PLAIN, 12));
 		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 		setBounds(100, 100, 800, 800);
 
@@ -34,11 +39,9 @@ public class Vista2D extends VistaBase {
 			@Override
 			protected void paintComponent(Graphics g) {
 				super.paintComponent(g);
-				try {
-					Image backgroundImage = new ImageIcon(getClass().getResource("./imagenes/fondo.jpg")).getImage();
-					g.drawImage(backgroundImage, 0, 0, getWidth(), getHeight(), this);
-				} catch (Exception e) {
-					e.printStackTrace();
+				Image fondo = Imagenes.get(IMAGEN_FONDO);
+				if (fondo != null) {
+					g.drawImage(fondo, 0, 0, getWidth(), getHeight(), this);
 				}
 			}
 		};
@@ -58,14 +61,7 @@ public class Vista2D extends VistaBase {
 		botonMazo.setFont(new Font("Monospaced", Font.BOLD, 14));
 		botonMazo.setContentAreaFilled(false);
 		botonMazo.setFocusPainted(false);
-		botonMazo.addActionListener(e -> {
-			try {
-				mazoPresionado();
-			} catch (RemoteException e1) {
-				// TODO Auto-generated catch block
-				e1.printStackTrace();
-			}
-		});
+		botonMazo.addActionListener(e -> ejecutarAccionRemota(this::mazoPresionado));
 		panelMazoYPila.add(botonMazo);
 
 		botonPila = new JButton("Pila");
@@ -73,14 +69,7 @@ public class Vista2D extends VistaBase {
 		botonPila.setFont(new Font("Monospaced", Font.BOLD, 14));
 		botonPila.setContentAreaFilled(false);
 		botonPila.setFocusPainted(false);
-		botonPila.addActionListener(e -> {
-			try {
-				pilaPresionada();
-			} catch (RemoteException e1) {
-				// TODO Auto-generated catch block
-				e1.printStackTrace();
-			}
-		});
+		botonPila.addActionListener(e -> ejecutarAccionRemota(this::pilaPresionada));
 		panelMazoYPila.add(botonPila);
 
 		// panel de acciones en el centro
@@ -95,30 +84,15 @@ public class Vista2D extends VistaBase {
 
 		botonAccion = new JButton("Listo para jugar");
 		botonAccion.setPreferredSize(new Dimension(120, 60));
-		botonAccion.addActionListener(e -> {
-			try {
-				botonAccionPresionado();
-			} catch (RemoteException e1) {
-				// TODO Auto-generated catch block
-				e1.printStackTrace();
-			}
-		});
+		botonAccion.addActionListener(e -> ejecutarAccionRemota(this::botonAccionPresionado));
 		panelAcciones.add(botonAccion);
 
 		JButton botonTop = new JButton("Top");
 		botonTop.setFont(new Font("SansSerif", Font.PLAIN, 10));
 		botonTop.setMargin(new Insets(2, 5, 2, 5)); // botón compacto
 		botonTop.setFocusable(false);
-		botonTop.addActionListener(e -> {
-			// aquí llamamos a MiniTopJugadores
-			try {
-				abrirTopJugadores();
-			} catch (RemoteException e1) {
-				// TODO Auto-generated catch block
-				e1.printStackTrace();
-			}
-		});
-		panelAcciones.add(botonTop, BorderLayout.WEST);
+		botonTop.addActionListener(e -> ejecutarAccionRemota(this::abrirTopJugadores));
+		panelAcciones.add(botonTop);
 
 		// panel lateral con los mensajes de la partida
 		panelRegistro = new PanelRegistro(getWidth() / 3);
@@ -129,7 +103,7 @@ public class Vista2D extends VistaBase {
 		contentPane.add(panelLateral, BorderLayout.EAST);
 
 		// Panel de botones de las cartas de la mano en la parte inferior
-		JPanel panelBotones = new JPanel(new GridLayout(1, 8, 2, 0));
+		JPanel panelBotones = new JPanel(new GridLayout(1, CARTAS_EN_MANO, 2, 0));
 		panelBotones.setPreferredSize(new Dimension(540, 222));
 		panelBotones.setOpaque(false);
 		contentPane.add(panelBotones, BorderLayout.SOUTH);
@@ -140,14 +114,7 @@ public class Vista2D extends VistaBase {
 			boton.setContentAreaFilled(false);
 			boton.setFocusPainted(false);
 			final int numeroBoton = i;
-			boton.addActionListener(e -> {
-				try {
-					cartaManoPresionada(numeroBoton);
-				} catch (RemoteException e1) {
-					// TODO Auto-generated catch block
-					e1.printStackTrace();
-				}
-			});
+			boton.addActionListener(e -> ejecutarAccionRemota(() -> cartaManoPresionada(numeroBoton)));
 			botonesCartasMano[i] = boton;
 			panelBotones.add(boton);
 		}
@@ -157,46 +124,53 @@ public class Vista2D extends VistaBase {
 
 	@Override
 	public void actualizarManoYPila() throws RemoteException {
-		Mano mano = this.getMano();
-		for (int i = 0; i <= 7; i++) {
-			JButton boton = this.getBotonCarta(i);
-			Carta cartaMano = mano.getCarta(i + 1);
-			this.dibujarCarta(boton, cartaMano);
+		Jugador jugador = this.getJugador();
+		if (jugador == null) {
+			return;
 		}
-		if (this.estadoActual != EstadoPrograma.ESPERANDO_LISTO_PARA_JUGAR) {
-			this.botonAccion.setText("Cerrar Ronda");
-		}
-		boolean habilitarBoton = (this.getMano().esCerrable() && this.estadoActual == EstadoPrograma.DESCARTAR_O_CERRAR)
-				|| this.estadoActual == EstadoPrograma.ESPERANDO_LISTO_PARA_JUGAR;
-		this.botonAccion.setEnabled(habilitarBoton);
-		this.dibujarCarta(this.botonPila, this.getTopePila());
-		this.dibujarCarta(this.botonMazo, null);
-		setTitle("Chinchon 2D: " + this.getJugador().getNombre() + ": " + this.getJugador().getPuntos() + " puntos");
+		Mano mano = jugador.getMano();
+		Carta topePila = this.getTopePila();
+		EstadoPrograma estado = this.estadoActual;
+		boolean habilitarBoton = (mano.esCerrable() && estado == EstadoPrograma.DESCARTAR_O_CERRAR)
+				|| estado == EstadoPrograma.ESPERANDO_LISTO_PARA_JUGAR;
+		String titulo = "Chinchon 2D: " + jugador.getNombre() + ": " + jugador.getPuntos() + " puntos";
+
+		// con los datos remotos ya obtenidos, se actualiza Swing en el EDT
+		SwingUtilities.invokeLater(() -> {
+			for (int i = 0; i < CARTAS_EN_MANO; i++) {
+				// getCarta empieza en 1 y devuelve null si no hay carta en esa posición
+				this.dibujarCarta(this.botonesCartasMano[i], mano.getCarta(i + 1));
+			}
+			if (estado != EstadoPrograma.ESPERANDO_LISTO_PARA_JUGAR) {
+				this.botonAccion.setText("Cerrar Ronda");
+			}
+			this.botonAccion.setEnabled(habilitarBoton);
+			this.dibujarCarta(this.botonPila, topePila);
+			this.dibujarCarta(this.botonMazo, null);
+			setTitle(titulo);
+		});
 	}
 
 	public void bloquear() throws RemoteException {
 		this.setEstadoActual(EstadoPrograma.ESPERANDO_TURNO);
-		this.labelJugadorActual.setText("Es turno del jugador: " + this.getJugadorActual().getNombre());
+		String nombreJugadorActual = this.getNombreJugadorActual();
+		SwingUtilities.invokeLater(() -> this.labelJugadorActual.setText("Es turno del jugador: " + nombreJugadorActual));
 		panelRegistro.agregar(PanelRegistro.Tipo.ESPERA,
-				"Turno de " + html(this.getJugadorActual().getNombre()), "Esperando su jugada...");
+				"Turno de " + Html.escapar(nombreJugadorActual), "Esperando su jugada...");
 	}
 
 	public void mostrarPuntos() throws RemoteException {
 		panelRegistro.agregar(PanelRegistro.Tipo.PUNTOS,
-				html(this.getJugadorActual().getNombre()) + " cerró la ronda", tablaPuntos());
+				Html.escapar(this.getNombreJugadorActual()) + " cerró la ronda", tablaPuntos());
 	}
 
 	private String tablaPuntos() throws RemoteException {
 		StringBuilder tabla = new StringBuilder("<table cellpadding='1' cellspacing='0'>");
 		for (Jugador jugador : this.getJugadores()) {
-			tabla.append("<tr><td>").append(html(jugador.getNombre())).append("</td>")
+			tabla.append("<tr><td>").append(Html.escapar(jugador.getNombre())).append("</td>")
 					.append("<td align='right'>&nbsp;&nbsp;<b>").append(jugador.getPuntos()).append("</b> pts</td></tr>");
 		}
 		return tabla.append("</table>").toString();
-	}
-
-	private static String html(String texto) {
-		return texto.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
 	}
 
 	private void cartaManoPresionada(int numeroCarta) throws RemoteException {
@@ -207,11 +181,7 @@ public class Vista2D extends VistaBase {
 
 	private void botonAccionPresionado() throws RemoteException {
 		// dependiendo de el estado actual del programa, hace cosas distintas
-		switch ((EstadoPrograma) this.estadoActual) {
-			default:
-
-				break;
-
+		switch (this.estadoActual) {
 			case ESPERANDO_LISTO_PARA_JUGAR:
 				this.setListoParaJugar(true);
 				break;
@@ -220,26 +190,13 @@ public class Vista2D extends VistaBase {
 				this.terminarRonda();
 				break;
 
-		}
-	}
-
-	private JButton getBotonCarta(int indice) {
-		if (indice >= 0 && indice <= 7) {
-			return botonesCartasMano[indice];
-		} else {
-			throw new IllegalArgumentException("Índice de carta fuera de rango: " + indice);
+			default:
+				break;
 		}
 	}
 
 	private void dibujarCarta(JButton boton, Carta carta) {
-		String nombreArchivo;
-		if (carta == null) {
-			nombreArchivo = "./imagenes/cartas/volteada.png";
-		} else {
-			nombreArchivo = "./imagenes/cartas/" + carta.getImageName();
-		}
-
-		java.net.URL url = getClass().getResource(nombreArchivo);
+		String ruta = CARPETA_CARTAS + (carta == null ? "volteada.png" : carta.getImageName());
 		int ancho = boton.getWidth();
 		int alto = boton.getHeight();
 
@@ -248,14 +205,12 @@ public class Vista2D extends VistaBase {
 			alto = 130;
 		}
 
-		if (url != null) {
-			ImageIcon iconoOriginal = new ImageIcon(url);
-			Image imagenEscalada = iconoOriginal.getImage().getScaledInstance(ancho, alto, Image.SCALE_SMOOTH);
-
+		ImageIcon icono = Imagenes.getEscalada(ruta, ancho, alto);
+		if (icono != null) {
 			boton.setText("");
-			boton.setIcon(new ImageIcon(imagenEscalada));
+			boton.setIcon(icono);
 		} else {
-			System.err.println("No se encontró la imagen: " + nombreArchivo);
+			boton.setIcon(null);
 			boton.setText("X");
 		}
 	}
@@ -280,7 +235,7 @@ public class Vista2D extends VistaBase {
 	public void tomarDeMazoOPila() {
 		panelRegistro.agregar(PanelRegistro.Tipo.TU_TURNO, "¡Es tu turno!",
 				"Tomá una carta del mazo o de la pila.");
-		this.labelJugadorActual.setText("¡ES TU TURNO!");
+		SwingUtilities.invokeLater(() -> this.labelJugadorActual.setText("¡ES TU TURNO!"));
 		this.setEstadoActual(EstadoPrograma.ELIGIENDO_MAZO_O_PILA);
 	}
 
@@ -300,35 +255,68 @@ public class Vista2D extends VistaBase {
 	}
 
 	@Override
+	public void jugadorGano(String nombre) throws RemoteException {
+		panelRegistro.agregar(PanelRegistro.Tipo.INFO, Html.escapar(nombre) + " ganó la partida",
+				"Puntajes finales:" + tablaPuntos());
+	}
+
+	@Override
+	public void jugadorPerdio(String nombre) {
+		panelRegistro.agregar(PanelRegistro.Tipo.INFO, Html.escapar(nombre) + " quedó fuera",
+				"Llegó a 100 puntos y ya no juega esta partida.");
+	}
+
+	@Override
 	public void perder() {
 		panelRegistro.agregar(PanelRegistro.Tipo.DERROTA, "Perdiste la partida",
 				"Llegaste a 100 puntos y quedaste fuera. ¡Suerte la próxima!");
 		this.setEstadoActual(EstadoPrograma.PERDIO);
+		SwingUtilities.invokeLater(() -> {
+			this.labelJugadorActual.setText("Quedaste fuera de la partida");
+			this.botonAccion.setEnabled(false);
+		});
+	}
+
+	@Override
+	protected void mostrarError(String mensaje) {
+		panelRegistro.agregar(PanelRegistro.Tipo.ERROR, "Error", Html.escapar(mensaje));
 	}
 
 	public void logicaInicioAdicional() {
-		// no hacer nada xD
+		// esta vista no necesita nada más al arrancar
 	}
 
-	public void sesionIniciada() throws RemoteException {
-		setTitle("Chinchon 2D: " + this.getJugador().getNombre() + ": 0 puntos");
-		panelRegistro.agregar(PanelRegistro.Tipo.INFO, "¡Hola, " + html(this.getJugador().getNombre()) + "!",
+	public void sesionIniciada(String nombreJugador) {
+		setTitle("Chinchon 2D: " + nombreJugador + ": 0 puntos");
+		panelRegistro.agregar(PanelRegistro.Tipo.INFO, "¡Hola, " + Html.escapar(nombreJugador) + "!",
 				"Presioná «Listo para jugar» para empezar.");
 		setVisible(true);
 	}
 
 	public void esperarNuevaRonda() {
 		this.setEstadoActual(EstadoPrograma.ESPERANDO_LISTO_PARA_JUGAR);
-		this.botonAccion.setText("Listo para jugar");
-		this.botonAccion.setEnabled(true);
+		SwingUtilities.invokeLater(() -> {
+			this.botonAccion.setText("Listo para jugar");
+			this.botonAccion.setEnabled(true);
+		});
 		panelRegistro.agregar(PanelRegistro.Tipo.INFO, "Nueva ronda",
 				"Presioná «Listo para jugar» cuando estés listo.");
 	}
 
+	@Override
+	public void esperarNuevaPartida() {
+		this.setEstadoActual(EstadoPrograma.ESPERANDO_LISTO_PARA_JUGAR);
+		SwingUtilities.invokeLater(() -> {
+			this.labelJugadorActual.setText("Esperando nueva partida");
+			this.botonAccion.setText("Listo para jugar");
+			this.botonAccion.setEnabled(true);
+		});
+		panelRegistro.agregar(PanelRegistro.Tipo.INFO, "Nueva partida",
+				"Presioná «Listo para jugar» para jugar otra.");
+	}
+
 	public void abrirTopJugadores() throws RemoteException {
-		String topJugadores = this.getJugadoresTopString();
-		String ejemploTop = topJugadores;
-		MiniTopJugadores ventanaTop = new MiniTopJugadores(ejemploTop);
+		MiniTopJugadores ventanaTop = new MiniTopJugadores(this.getJugadoresTopString());
 		ventanaTop.setVisible(true);
 	}
 }

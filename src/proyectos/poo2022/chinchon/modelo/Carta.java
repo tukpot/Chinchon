@@ -6,6 +6,8 @@ import java.util.Objects;
 import proyectos.poo2022.chinchon.enumerados.Palo;
 
 public class Carta implements Serializable {
+	private static final long serialVersionUID = 1L;
+
 	private final Palo palo;
 	private final int numero;
 

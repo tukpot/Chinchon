@@ -14,14 +14,14 @@ public class TopJugadores {
 		this.listaJugadoresTop = this.cargarJugadoresDesdeArchivo();
 	}
 
-	public static TopJugadores getInstancia() {
+	public static synchronized TopJugadores getInstancia() {
 		if (instancia == null) {
 			instancia = new TopJugadores();
 		}
 		return instancia;
 	}
 
-	public void agregarJugador(Jugador jugadorNuevo) {
+	public synchronized void agregarJugador(Jugador jugadorNuevo) {
 		for (JugadorTop jugadorTop : this.listaJugadoresTop) {
 			if (jugadorTop.getNombre().equalsIgnoreCase(jugadorNuevo.getNombre())) {
 				jugadorTop.aumentarRondasGanadas();
@@ -37,8 +37,8 @@ public class TopJugadores {
 		this.guardarJugadoresEnArchivo();
 	}
 
-	public List<JugadorTop> getJugadoresTop() {
-		return this.listaJugadoresTop;
+	public synchronized List<JugadorTop> getJugadoresTop() {
+		return new ArrayList<>(this.listaJugadoresTop);
 	}
 
 	private void ordenarYLimitarLista() {
@@ -64,14 +64,22 @@ public class TopJugadores {
 
 		try (ObjectInputStream flujoEntrada = new ObjectInputStream(
 				new FileInputStream(this.nombreArchivoTopJugadores))) {
-			return (List<JugadorTop>) flujoEntrada.readObject();
+			Object leido = flujoEntrada.readObject();
+			List<JugadorTop> jugadoresTop = new ArrayList<>();
+			if (leido instanceof List<?>) {
+				for (Object elemento : (List<?>) leido) {
+					if (elemento instanceof JugadorTop)
+						jugadoresTop.add((JugadorTop) elemento);
+				}
+			}
+			return jugadoresTop;
 		} catch (IOException | ClassNotFoundException excepcion) {
 			excepcion.printStackTrace();
 			return new ArrayList<>();
 		}
 	}
 
-	public String getJugadoresTopString() {
+	public synchronized String getJugadoresTopString() {
 		return formatearJugadoresTop(this.getJugadoresTop());
 	}
 
@@ -88,7 +96,7 @@ public class TopJugadores {
 					.append(" rondas ganadas\n");
 		}
 		if (resultado.toString().length() < 1)
-			return "El top está vacío"; // cambiar
+			return "Todavía nadie ganó una ronda.";
 		return resultado.toString();
 	}
 

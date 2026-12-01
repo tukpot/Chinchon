@@ -1,56 +1,64 @@
 package proyectos.poo2022.chinchon.modelo;
 
+import java.util.Comparator;
 import java.util.List;
 
 import proyectos.poo2022.chinchon.utilidades.ComprobadorMano;
 
 public class Mano extends ConjuntoCartas {
+	private static final long serialVersionUID = 1L;
+
+	public static final int CARTAS_POR_MANO = 7;
 
 	public boolean esCerrable() {
-
 		return ComprobadorMano.esManoCerrable(this.getCopiaArrayList()).esCerrable;
 	}
 
-	public int cerrarMano() {
+	/**
+	 * Quita de la mano la carta de corte (la que sobra para cerrar) y la
+	 * devuelve, para que vaya a la pila de descarte.
+	 */
+	public Carta cerrarMano() {
 		ResultadoCierre resultadoCierre = ComprobadorMano.esManoCerrable(this.getCopiaArrayList());
 		if (!resultadoCierre.esCerrable)
-			throw new Error("La mano no es cerrable.");
+			throw new IllegalStateException("La mano no es cerrable.");
 
-		if (resultadoCierre.cartaCorte != null) {
-			this.quitarCarta(resultadoCierre.cartaCorte);
-		}
-
-		return calcularPuntajeRestante();
+		this.quitarCarta(resultadoCierre.cartaCorte);
+		return resultadoCierre.cartaCorte;
 	}
 
-	public int calcularPuntajeRestante() {
-		if (esChinchon())
-			return -1000;
+	/**
+	 * Suma de los números de las cartas que no forman parte de ningún juego.
+	 */
+	public int sumarCartasSinLigar() {
+		return ComprobadorMano.sumarCartasNoUsadas(this.getCopiaArrayList());
+	}
 
-		int puntosPorSobra = ComprobadorMano.sumarCartasNoUsadas(this.getCopiaArrayList());
+	/**
+	 * Puntos que suma quien cerró la ronda: las cartas sin ligar, o -10 si las
+	 * ligó todas.
+	 */
+	public int calcularPuntajeCierre() {
+		int puntosPorSobra = this.sumarCartasSinLigar();
 		if (puntosPorSobra == 0)
 			return -10;
-
 		return puntosPorSobra;
-
 	}
 
 	public boolean esChinchon() {
-		this.ordenarCartas();
-		Carta cartaAnterior = this.getCarta(1);
-		for (int i = 2; i <= this.getCantidadCartas(); i++) {
-			Carta cartaActual = this.getCarta(i);
+		List<Carta> cartas = this.getCopiaArrayList();
+		if (cartas.size() != CARTAS_POR_MANO)
+			return false;
 
+		cartas.sort(Comparator.comparingInt(Carta::getNumero));
+		for (int i = 1; i < cartas.size(); i++) {
+			Carta cartaAnterior = cartas.get(i - 1);
+			Carta cartaActual = cartas.get(i);
 			if (cartaActual.getPalo() != cartaAnterior.getPalo())
 				return false;
-
-			if ((cartaAnterior.getNumero() + 1) != cartaActual.getNumero()) {
+			if (cartaActual.getNumero() != cartaAnterior.getNumero() + 1)
 				return false;
-			}
-
-			cartaAnterior = cartaActual;
 		}
-
 		return true;
 	}
 
@@ -71,5 +79,4 @@ public class Mano extends ConjuntoCartas {
 		}
 		return resultado;
 	}
-
 }

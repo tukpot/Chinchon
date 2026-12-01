@@ -4,27 +4,44 @@ import java.io.Serializable;
 import java.util.Random;
 
 public class Jugador implements Serializable {
-	transient private static int lastGeneratedId = 0;
+	private static final long serialVersionUID = 1L;
+
+	private static int lastGeneratedId = 0;
 
 	private int id;
-
-
 	private Mano mano = new Mano();
 	private int puntos = 0;
 	private String nombre;
 	private boolean listoParaJugar = false;
+	private boolean eliminado = false;
 
 	public Jugador(String nombre) {
 		this.nombre = nombre;
 		this.id = Jugador.lastGeneratedId++;
 	}
 
+	private Jugador(Jugador original) {
+		this.id = original.id;
+		this.nombre = original.nombre;
+		this.mano = Mano.arrayToMano(original.mano.getCopiaArrayList());
+		this.puntos = original.puntos;
+		this.listoParaJugar = original.listoParaJugar;
+		this.eliminado = original.eliminado;
+	}
+
+	/**
+	 * Copia independiente del jugador (con su mano), para mandarle al cliente
+	 * una foto del estado sin compartir el objeto que usa el servidor.
+	 */
+	Jugador copiar() {
+		return new Jugador(this);
+	}
 
 	public void tomarCartaMazo(Mazo mazoIn) {
 		this.mano.añadirCarta(mazoIn.tomarCartaTope());
 	}
 
-	public void descartarCarta(int cartaATirar, PilaCartas pilaDescarte) { // añadir forma de recibir carta
+	public void descartarCarta(int cartaATirar, PilaCartas pilaDescarte) {
 		this.mano.transferirCarta(cartaATirar, pilaDescarte);
 	}
 
@@ -40,8 +57,8 @@ public class Jugador implements Serializable {
 	public String getNombre() {
 		return this.nombre;
 	}
-	
-	public int getId(){
+
+	public int getId() {
 		return this.id;
 	}
 
@@ -53,6 +70,23 @@ public class Jugador implements Serializable {
 		return this.listoParaJugar;
 	}
 
+	/**
+	 * Un jugador eliminado llegó a 100 puntos: sigue conectado (y se lo puede
+	 * consultar), pero no juega más rondas en esta partida.
+	 */
+	public boolean estaEliminado() {
+		return this.eliminado;
+	}
+
+	void setEliminado(boolean eliminado) {
+		this.eliminado = eliminado;
+	}
+
+	void reiniciarParaNuevaPartida() {
+		this.puntos = 0;
+		this.eliminado = false;
+	}
+
 	protected void resetMano() {
 		this.mano = new Mano();
 	}
@@ -61,13 +95,19 @@ public class Jugador implements Serializable {
 		return puntos;
 	}
 
-	public void añadirPuntosMano() {
-		this.puntos = this.puntos + this.mano.calcularPuntajeRestante();
+	/**
+	 * Suma los puntos de la ronda. Solo quien cerró puede restar 10 por ligar
+	 * todas sus cartas; el resto suma sus cartas sin ligar.
+	 */
+	public void sumarPuntosRonda(boolean cerroLaRonda) {
+		if (cerroLaRonda)
+			this.puntos += this.mano.calcularPuntajeCierre();
+		else
+			this.puntos += this.mano.sumarCartasSinLigar();
 	}
 
-	public static boolean validarNombre(String nombre){
-		if (nombre==null || nombre.equals("")) return false;
-		return true;
+	public static boolean validarNombre(String nombre) {
+		return nombre != null && !nombre.equals("");
 	}
 
 	public static String generarNombreAleatorio() {
@@ -76,7 +116,7 @@ public class Jugador implements Serializable {
 				"silencioso", "ruidoso", "salvaje", "errante", "temible", "noble",
 				"sombrío", "valiente", "enojado", "estoico", "sabio", "congelado", "llameante",
 				"hastiado", "meloso", "amoroso", "dormilón", "gordo", "bebé", "poderoso", "veloz", "brillante",
-				"divertido", "aburrido", "anarquista", "sagaz", "maníaco", "juguetón", "jocoso", "enérgico","perplejo","pedante"
+				"divertido", "aburrido", "anarquista", "sagaz", "maníaco", "juguetón", "jocoso", "enérgico", "perplejo", "pedante"
 		};
 
 		String[] razasDeOso = {

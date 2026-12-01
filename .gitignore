@@ -4,3 +4,7 @@
 .idea/
 *.iml
 bin/
+bin-test/
+
+# Ranking que genera el servidor al correr
+top_jugadores.ser
