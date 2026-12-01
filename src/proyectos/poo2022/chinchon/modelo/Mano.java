@@ -11,7 +11,6 @@ public class Mano extends ConjuntoCartas {
 	public static final int CARTAS_POR_MANO = 7;
 
 	public boolean esCerrable() {
-
 		return ComprobadorMano.esManoCerrable(this.getCopiaArrayList()).esCerrable;
 	}
 
@@ -80,5 +79,4 @@ public class Mano extends ConjuntoCartas {
 		}
 		return resultado;
 	}
-
 }

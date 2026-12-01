@@ -1,14 +1,14 @@
 package proyectos.poo2022.chinchon.modelo;
 
 public class ResultadoCierre {
-    public final boolean esCerrable;
-    public final Carta cartaCorte;
-    public final Mano mano;
+	public final boolean esCerrable;
+	public final Carta cartaCorte;
+	public final Mano mano;
 
-    public ResultadoCierre(boolean esCerrable, Carta cartaCorte, Mano mano) {
-        this.esCerrable = esCerrable;
-        this.cartaCorte = cartaCorte;
-        this.mano = mano;
-    }
+	public ResultadoCierre(boolean esCerrable, Carta cartaCorte, Mano mano) {
+		this.esCerrable = esCerrable;
+		this.cartaCorte = cartaCorte;
+		this.mano = mano;
+	}
 
 }

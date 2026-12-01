@@ -9,8 +9,6 @@ public class Jugador implements Serializable {
 	private static int lastGeneratedId = 0;
 
 	private int id;
-
-
 	private Mano mano = new Mano();
 	private int puntos = 0;
 	private String nombre;
@@ -39,12 +37,11 @@ public class Jugador implements Serializable {
 		return new Jugador(this);
 	}
 
-
 	public void tomarCartaMazo(Mazo mazoIn) {
 		this.mano.añadirCarta(mazoIn.tomarCartaTope());
 	}
 
-	public void descartarCarta(int cartaATirar, PilaCartas pilaDescarte) { // añadir forma de recibir carta
+	public void descartarCarta(int cartaATirar, PilaCartas pilaDescarte) {
 		this.mano.transferirCarta(cartaATirar, pilaDescarte);
 	}
 
@@ -60,8 +57,8 @@ public class Jugador implements Serializable {
 	public String getNombre() {
 		return this.nombre;
 	}
-	
-	public int getId(){
+
+	public int getId() {
 		return this.id;
 	}
 
@@ -109,9 +106,8 @@ public class Jugador implements Serializable {
 			this.puntos += this.mano.sumarCartasSinLigar();
 	}
 
-	public static boolean validarNombre(String nombre){
-		if (nombre==null || nombre.equals("")) return false;
-		return true;
+	public static boolean validarNombre(String nombre) {
+		return nombre != null && !nombre.equals("");
 	}
 
 	public static String generarNombreAleatorio() {
@@ -120,7 +116,7 @@ public class Jugador implements Serializable {
 				"silencioso", "ruidoso", "salvaje", "errante", "temible", "noble",
 				"sombrío", "valiente", "enojado", "estoico", "sabio", "congelado", "llameante",
 				"hastiado", "meloso", "amoroso", "dormilón", "gordo", "bebé", "poderoso", "veloz", "brillante",
-				"divertido", "aburrido", "anarquista", "sagaz", "maníaco", "juguetón", "jocoso", "enérgico","perplejo","pedante"
+				"divertido", "aburrido", "anarquista", "sagaz", "maníaco", "juguetón", "jocoso", "enérgico", "perplejo", "pedante"
 		};
 
 		String[] razasDeOso = {

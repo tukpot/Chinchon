@@ -2,8 +2,6 @@ package proyectos.poo2022.chinchon.modelo;
 
 import java.io.Serializable;
 import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Comparator;
 
 public class ConjuntoCartas implements Serializable {
 	private static final long serialVersionUID = 1L;
@@ -44,16 +42,6 @@ public class ConjuntoCartas implements Serializable {
 		Carta devolver = this.cartas.get(posicionCarta - 1);
 		this.cartas.remove(posicionCarta - 1);
 		return devolver;
-	}
-
-	public void ordenarCartas() {
-		Collections.sort(this.getCartas(), new Comparator<Carta>() {
-			public int compare(Carta carta1, Carta carta2) {
-				if (carta1.getNumero() == carta2.getNumero())
-					return 0;
-				return carta1.getNumero() < carta2.getNumero() ? -1 : 1;
-			}
-		});
 	}
 
 	public String toString() {
