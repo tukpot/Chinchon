@@ -14,6 +14,8 @@ import java.rmi.RemoteException;
 
 public class Vista2D extends VistaBase {
 	private static final long serialVersionUID = 1L;
+	private static final String IMAGEN_FONDO = "imagenes/fondo.jpg";
+	private static final String CARPETA_CARTAS = "imagenes/cartas/";
 	private JPanel contentPane;
 	private JButton[] botonesCartasMano = new JButton[8];
 	private JButton botonPila;
@@ -35,11 +37,9 @@ public class Vista2D extends VistaBase {
 			@Override
 			protected void paintComponent(Graphics g) {
 				super.paintComponent(g);
-				try {
-					Image backgroundImage = new ImageIcon(getClass().getResource("./imagenes/fondo.jpg")).getImage();
-					g.drawImage(backgroundImage, 0, 0, getWidth(), getHeight(), this);
-				} catch (Exception e) {
-					e.printStackTrace();
+				Image fondo = Imagenes.get(IMAGEN_FONDO);
+				if (fondo != null) {
+					g.drawImage(fondo, 0, 0, getWidth(), getHeight(), this);
 				}
 			}
 		};
@@ -209,14 +209,7 @@ public class Vista2D extends VistaBase {
 	}
 
 	private void dibujarCarta(JButton boton, Carta carta) {
-		String nombreArchivo;
-		if (carta == null) {
-			nombreArchivo = "./imagenes/cartas/volteada.png";
-		} else {
-			nombreArchivo = "./imagenes/cartas/" + carta.getImageName();
-		}
-
-		java.net.URL url = getClass().getResource(nombreArchivo);
+		String ruta = CARPETA_CARTAS + (carta == null ? "volteada.png" : carta.getImageName());
 		int ancho = boton.getWidth();
 		int alto = boton.getHeight();
 
@@ -225,14 +218,12 @@ public class Vista2D extends VistaBase {
 			alto = 130;
 		}
 
-		if (url != null) {
-			ImageIcon iconoOriginal = new ImageIcon(url);
-			Image imagenEscalada = iconoOriginal.getImage().getScaledInstance(ancho, alto, Image.SCALE_SMOOTH);
-
+		ImageIcon icono = Imagenes.getEscalada(ruta, ancho, alto);
+		if (icono != null) {
 			boton.setText("");
-			boton.setIcon(new ImageIcon(imagenEscalada));
+			boton.setIcon(icono);
 		} else {
-			System.err.println("No se encontró la imagen: " + nombreArchivo);
+			boton.setIcon(null);
 			boton.setText("X");
 		}
 	}

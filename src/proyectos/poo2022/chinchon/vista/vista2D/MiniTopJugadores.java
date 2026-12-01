@@ -5,7 +5,6 @@ import java.awt.Graphics;
 import java.awt.Image;
 import java.awt.Font;
 
-import javax.swing.ImageIcon;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -29,12 +28,9 @@ public class MiniTopJugadores extends JFrame {
 			@Override
 			protected void paintComponent(Graphics g) {
 				super.paintComponent(g);
-				try {
-					Image backgroundImage = new ImageIcon(getClass().getResource("./imagenes/fondo-top-ganadores.jpg"))
-							.getImage();
-					g.drawImage(backgroundImage, 0, 0, getWidth(), getHeight(), this);
-				} catch (Exception e) {
-					e.printStackTrace();
+				Image fondo = Imagenes.get("imagenes/fondo-top-ganadores.jpg");
+				if (fondo != null) {
+					g.drawImage(fondo, 0, 0, getWidth(), getHeight(), this);
 				}
 			}
 		};
