@@ -159,10 +159,6 @@ public class Juego extends ObservableRemoto implements IJuego {
 		}
 	}
 
-	public void testearConectividad() throws RemoteException {
-		System.out.println("mostrando mensaje en el servidor");
-	}
-
 	public String getJugadoresTopString() throws RemoteException {
 		return TopJugadores.getInstancia().getJugadoresTopString();
 	}

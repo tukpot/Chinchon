@@ -203,10 +203,6 @@ public class Controlador implements IControladorRemoto {
 		return this.modelo.getCantidadJugadores();
 	}
 
-	public void testConectado() throws RemoteException {
-		this.modelo.testearConectividad();
-	}
-
 	public String getJugadoresTopString() throws RemoteException {
 		return this.modelo.getJugadoresTopString();
 	}
