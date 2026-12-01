@@ -45,9 +45,9 @@ public class ComprobadorMano {
                     continue;
                 }
 
-                int puntajeRecord = resultadoCierreRecord.mano.calcularPuntajeRestante();
+                int puntajeRecord = valorCierre(resultadoCierreRecord.mano);
 
-                if (manoCerrableActual.calcularPuntajeRestante() < puntajeRecord) {
+                if (valorCierre(manoCerrableActual) < puntajeRecord) {
                     // si no hay ninguna mano cerrable o si la mano cerrable actual da puntos más
                     // bajos que la guardada, actualizo el resultado
                     resultadoCierreRecord = new ResultadoCierre(true, cartaCierre, manoCerrableActual);
@@ -59,6 +59,16 @@ public class ComprobadorMano {
             return new ResultadoCierre(false, null, null);
 
         return resultadoCierreRecord;
+    }
+
+    /**
+     * Cuanto más bajo, mejor cierre: el chinchón le gana a todo y después
+     * importa la suma de las cartas que quedan sin ligar.
+     */
+    private static int valorCierre(Mano mano) {
+        if (mano.esChinchon())
+            return Integer.MIN_VALUE;
+        return mano.sumarCartasSinLigar();
     }
 
     private static List<List<Carta>> encontrarTrio(List<Carta> cartas) {

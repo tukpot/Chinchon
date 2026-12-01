@@ -26,16 +26,22 @@ public class Mano extends ConjuntoCartas {
 		return resultadoCierre.cartaCorte;
 	}
 
-	public int calcularPuntajeRestante() {
-		if (esChinchon())
-			return -1000;
+	/**
+	 * Suma de los números de las cartas que no forman parte de ningún juego.
+	 */
+	public int sumarCartasSinLigar() {
+		return ComprobadorMano.sumarCartasNoUsadas(this.getCopiaArrayList());
+	}
 
-		int puntosPorSobra = ComprobadorMano.sumarCartasNoUsadas(this.getCopiaArrayList());
+	/**
+	 * Puntos que suma quien cerró la ronda: las cartas sin ligar, o -10 si las
+	 * ligó todas.
+	 */
+	public int calcularPuntajeCierre() {
+		int puntosPorSobra = this.sumarCartasSinLigar();
 		if (puntosPorSobra == 0)
 			return -10;
-
 		return puntosPorSobra;
-
 	}
 
 	public boolean esChinchon() {

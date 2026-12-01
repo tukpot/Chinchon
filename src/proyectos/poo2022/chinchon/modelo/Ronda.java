@@ -60,15 +60,13 @@ public class Ronda {
 		jugadorQueDescarta.descartarCarta(cartaElegida, this.pilaDescarte);
 	}
 
-	public int cerrarMano(Jugador jugadorQueCierra) {
-		Mano mano = jugadorQueCierra.getMano();
-		this.pilaDescarte.añadirCarta(mano.cerrarMano());
-		return mano.calcularPuntajeRestante();
+	public void cerrarMano(Jugador jugadorQueCierra) {
+		this.pilaDescarte.añadirCarta(jugadorQueCierra.getMano().cerrarMano());
 	}
 
-	public void sumarPuntos() {
-		for (int i = 0; i < this.jugadores.size(); i++) {
-			jugadores.get(i).añadirPuntosMano();
+	public void sumarPuntos(Jugador jugadorQueCerro) {
+		for (Jugador jugador : this.jugadores) {
+			jugador.sumarPuntosRonda(jugador == jugadorQueCerro);
 		}
 
 	}

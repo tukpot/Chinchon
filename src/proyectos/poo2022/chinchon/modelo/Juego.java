@@ -125,14 +125,13 @@ public class Juego extends ObservableRemoto implements IJuego {
 			return;
 
 		TopJugadores.getInstancia().agregarJugador(jugadorQueCierra);
-		int puntajeDeCierre = this.ronda.cerrarMano(jugadorQueCierra);
-		if (puntajeDeCierre <= -100) {
-			// victoria total y absoluta por chinchon
+		this.ronda.cerrarMano(jugadorQueCierra);
+		if (jugadorQueCierra.getMano().esChinchon()) {
 			declararGanador(jugadorQueCierra);
 			return;
 		}
 
-		this.ronda.sumarPuntos();
+		this.ronda.sumarPuntos(jugadorQueCierra);
 		this.notificarObservadores(Evento.RONDA_TERMINADA);
 		for (Jugador jugador : this.jugadores.values()) {
 			if (jugador.getPuntos() >= 100) {

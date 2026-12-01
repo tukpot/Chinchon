@@ -61,8 +61,15 @@ public class Jugador implements Serializable {
 		return puntos;
 	}
 
-	public void añadirPuntosMano() {
-		this.puntos = this.puntos + this.mano.calcularPuntajeRestante();
+	/**
+	 * Suma los puntos de la ronda. Solo quien cerró puede restar 10 por ligar
+	 * todas sus cartas; el resto suma sus cartas sin ligar.
+	 */
+	public void sumarPuntosRonda(boolean cerroLaRonda) {
+		if (cerroLaRonda)
+			this.puntos += this.mano.calcularPuntajeCierre();
+		else
+			this.puntos += this.mano.sumarCartasSinLigar();
 	}
 
 	public static boolean validarNombre(String nombre){
