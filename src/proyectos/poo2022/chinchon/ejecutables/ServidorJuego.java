@@ -1,4 +1,4 @@
-package proyectos.poo2022.chinchon.mains;
+package proyectos.poo2022.chinchon.ejecutables;
 
 import java.net.*;
 import java.rmi.RemoteException;

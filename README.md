@@ -37,8 +37,8 @@ Hay dos opciones. Las dos usan el puerto `8888` para el servidor, así que no pu
 Levanta el servidor y todos los clientes dentro de un mismo proceso, en `127.0.0.1`, sin preguntar puertos ni IP. Es la forma más rápida de probar. Primero hay que compilar (ver el paso 1 de [En red](#en-red)) y después:
 
 ```bash
-java -cp "bin:lib/*" proyectos.poo2022.chinchon.mains.MultijugadorLocal                # 2 clientes con vista gráfica
-java -cp "bin:lib/*" proyectos.poo2022.chinchon.mains.MultijugadorLocal 2d consola 2d  # un cliente por argumento
+java -cp "bin:lib/*" proyectos.poo2022.chinchon.ejecutables.MultijugadorLocal                # 2 clientes con vista gráfica
+java -cp "bin:lib/*" proyectos.poo2022.chinchon.ejecutables.MultijugadorLocal 2d consola 2d  # un cliente por argumento
 ```
 
 Cada argumento abre un cliente con la vista indicada: `2d` (vista gráfica) o `consola` (pseudoconsola). Los clientes escuchan en los puertos 9999, 9998, etc. Si se cierra cualquier ventana, se cierra todo.
@@ -70,14 +70,14 @@ Cada cliente pregunta dos cosas al abrirse:
 2. En la PC que va a hacer de servidor (escucha en el puerto `8888`):
 
    ```bash
-   java -cp "bin:lib/*" proyectos.poo2022.chinchon.mains.ServidorJuego
+   java -cp "bin:lib/*" proyectos.poo2022.chinchon.ejecutables.ServidorJuego
    ```
 
 3. En la PC de cada jugador, abrir un cliente gráfico o de consola e ingresar la IP que muestra el servidor:
 
    ```bash
-   java -cp "bin:lib/*" proyectos.poo2022.chinchon.mains.ConectarClienteGrafico
-   java -cp "bin:lib/*" proyectos.poo2022.chinchon.mains.ConectarClienteConsola
+   java -cp "bin:lib/*" proyectos.poo2022.chinchon.ejecutables.ConectarClienteGrafico
+   java -cp "bin:lib/*" proyectos.poo2022.chinchon.ejecutables.ConectarClienteConsola
    ```
 
 > **Linux con Wayland / KWin:** si las ventanas aparecen en blanco, exportar `_JAVA_AWT_WM_NONREPARENTING=1` antes de abrir el cliente o `MultijugadorLocal`. El script local ya lo hace.

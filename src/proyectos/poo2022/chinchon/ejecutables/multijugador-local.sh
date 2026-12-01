@@ -8,7 +8,7 @@
 #
 # Para no pasar por los diálogos, MultijugadorLocal levanta servidor y clientes
 # en un solo proceso:
-#   java -cp "bin:lib/*" proyectos.poo2022.chinchon.mains.MultijugadorLocal [2d|consola ...]
+#   java -cp "bin:lib/*" proyectos.poo2022.chinchon.ejecutables.MultijugadorLocal [2d|consola ...]
 #
 # Cuando se cierran todos los clientes, el servidor se apaga solo
 # (no soporta desconexiones: con un cliente cerrado la partida no arranca).
@@ -20,7 +20,7 @@ RAIZ="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../../.." && pwd)"
 cd "$RAIZ"
 
 CP="bin:lib/*"
-PAQUETE="proyectos.poo2022.chinchon.mains"
+PAQUETE="proyectos.poo2022.chinchon.ejecutables"
 # Sin esto, en KWin/Wayland (XWayland) las ventanas Swing se ven vacías
 export _JAVA_AWT_WM_NONREPARENTING=1
 
