@@ -16,8 +16,10 @@ public class Vista2D extends VistaBase {
 	private static final long serialVersionUID = 1L;
 	private static final String IMAGEN_FONDO = "imagenes/fondo.jpg";
 	private static final String CARPETA_CARTAS = "imagenes/cartas/";
+	/** Máximo de cartas en la mano: las 7 que se reparten más la que se toma. */
+	private static final int CARTAS_EN_MANO = 8;
 	private JPanel contentPane;
-	private JButton[] botonesCartasMano = new JButton[8];
+	private JButton[] botonesCartasMano = new JButton[CARTAS_EN_MANO];
 	private JButton botonPila;
 	private JButton botonMazo;
 	private JButton botonAccion;
@@ -29,7 +31,6 @@ public class Vista2D extends VistaBase {
 
 	public Vista2D(Controlador controlador) {
 		super(controlador);
-		setFont(new Font("Monospaced", Font.PLAIN, 12));
 		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 		setBounds(100, 100, 800, 800);
 
@@ -90,7 +91,7 @@ public class Vista2D extends VistaBase {
 		botonTop.setMargin(new Insets(2, 5, 2, 5)); // botón compacto
 		botonTop.setFocusable(false);
 		botonTop.addActionListener(e -> ejecutarAccionRemota(this::abrirTopJugadores));
-		panelAcciones.add(botonTop, BorderLayout.WEST);
+		panelAcciones.add(botonTop);
 
 		// panel lateral con los mensajes de la partida
 		panelRegistro = new PanelRegistro(getWidth() / 3);
@@ -101,7 +102,7 @@ public class Vista2D extends VistaBase {
 		contentPane.add(panelLateral, BorderLayout.EAST);
 
 		// Panel de botones de las cartas de la mano en la parte inferior
-		JPanel panelBotones = new JPanel(new GridLayout(1, 8, 2, 0));
+		JPanel panelBotones = new JPanel(new GridLayout(1, CARTAS_EN_MANO, 2, 0));
 		panelBotones.setPreferredSize(new Dimension(540, 222));
 		panelBotones.setOpaque(false);
 		contentPane.add(panelBotones, BorderLayout.SOUTH);
@@ -135,10 +136,9 @@ public class Vista2D extends VistaBase {
 
 		// con los datos remotos ya obtenidos, se actualiza Swing en el EDT
 		SwingUtilities.invokeLater(() -> {
-			for (int i = 0; i <= 7; i++) {
-				JButton boton = this.getBotonCarta(i);
-				Carta cartaMano = mano.getCarta(i + 1);
-				this.dibujarCarta(boton, cartaMano);
+			for (int i = 0; i < CARTAS_EN_MANO; i++) {
+				// getCarta empieza en 1 y devuelve null si no hay carta en esa posición
+				this.dibujarCarta(this.botonesCartasMano[i], mano.getCarta(i + 1));
 			}
 			if (estado != EstadoPrograma.ESPERANDO_LISTO_PARA_JUGAR) {
 				this.botonAccion.setText("Cerrar Ronda");
@@ -193,14 +193,6 @@ public class Vista2D extends VistaBase {
 				this.terminarRonda();
 				break;
 
-		}
-	}
-
-	private JButton getBotonCarta(int indice) {
-		if (indice >= 0 && indice <= 7) {
-			return botonesCartasMano[indice];
-		} else {
-			throw new IllegalArgumentException("Índice de carta fuera de rango: " + indice);
 		}
 	}
 
@@ -325,9 +317,7 @@ public class Vista2D extends VistaBase {
 	}
 
 	public void abrirTopJugadores() throws RemoteException {
-		String topJugadores = this.getJugadoresTopString();
-		String ejemploTop = topJugadores;
-		MiniTopJugadores ventanaTop = new MiniTopJugadores(ejemploTop);
+		MiniTopJugadores ventanaTop = new MiniTopJugadores(this.getJugadoresTopString());
 		ventanaTop.setVisible(true);
 	}
 }
