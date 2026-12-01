@@ -13,8 +13,6 @@ import proyectos.poo2022.chinchon.vista.common.VistaBase;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import java.awt.*;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 import java.rmi.RemoteException;
 
 public class PseudoConsola extends VistaBase {
@@ -58,16 +56,9 @@ public class PseudoConsola extends VistaBase {
 		edit_input.setColumns(10);
 
 		this.butt_enter = new JButton("Enter");
-		butt_enter.addActionListener(new ActionListener() {
-			public void actionPerformed(ActionEvent e) {
-				try {
-					enterPresionado();
-				} catch (RemoteException e1) {
-					// TODO Auto-generated catch block
-					e1.printStackTrace();
-				}
-				limpiarBarraComandos();
-			}
+		butt_enter.addActionListener(e -> {
+			ejecutarAccionRemota(this::enterPresionado);
+			limpiarBarraComandos();
 		});
 		butt_enter.setBounds(560, 339, 149, 38);
 		contentPane.add(butt_enter);
@@ -362,6 +353,11 @@ public class PseudoConsola extends VistaBase {
 		this.setEstadoActual(EstadoPrograma.ESPERANDO_LISTO_PARA_JUGAR);
 		this.println("La partida terminó.");
 		this.mostrarMenu(false, false);
+	}
+
+	@Override
+	protected void mostrarError(String mensaje) {
+		this.println("[ERROR] " + mensaje);
 	}
 
 	@Override

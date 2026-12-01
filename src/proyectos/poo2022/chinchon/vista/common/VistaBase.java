@@ -21,6 +21,29 @@ public abstract class VistaBase extends JFrame implements IVista {
 
     public abstract void sesionIniciada() throws RemoteException;
 
+    /** Muestra un mensaje de error al usuario. Puede llamarse desde cualquier hilo. */
+    protected abstract void mostrarError(String mensaje);
+
+    /** Una acción que habla con el servidor y puede fallar por la red. */
+    @FunctionalInterface
+    protected interface AccionRemota {
+        void ejecutar() throws RemoteException;
+    }
+
+    /**
+     * Ejecuta una acción remota (típicamente en respuesta a un botón) y, si falla
+     * la comunicación con el servidor, se lo avisa al usuario en vez de perder
+     * el error en la consola.
+     */
+    protected final void ejecutarAccionRemota(AccionRemota accion) {
+        try {
+            accion.ejecutar();
+        } catch (RemoteException e) {
+            e.printStackTrace();
+            this.mostrarError("Falló la comunicación con el servidor. Probá de nuevo.");
+        }
+    }
+
     public VistaBase(Controlador controlador) {
         super();
         this.vInicioSesion = new VentanaInicioSesion();

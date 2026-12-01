@@ -25,7 +25,8 @@ public class PanelRegistro extends JPanel {
 		INFO(new Color(190, 190, 190)),
 		PUNTOS(new Color(110, 200, 200)),
 		VICTORIA(new Color(95, 205, 120)),
-		DERROTA(new Color(230, 95, 85));
+		DERROTA(new Color(230, 95, 85)),
+		ERROR(new Color(255, 140, 60));
 
 		private final Color color;
 

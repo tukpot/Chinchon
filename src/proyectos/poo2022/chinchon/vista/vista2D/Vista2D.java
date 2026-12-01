@@ -58,14 +58,7 @@ public class Vista2D extends VistaBase {
 		botonMazo.setFont(new Font("Monospaced", Font.BOLD, 14));
 		botonMazo.setContentAreaFilled(false);
 		botonMazo.setFocusPainted(false);
-		botonMazo.addActionListener(e -> {
-			try {
-				mazoPresionado();
-			} catch (RemoteException e1) {
-				// TODO Auto-generated catch block
-				e1.printStackTrace();
-			}
-		});
+		botonMazo.addActionListener(e -> ejecutarAccionRemota(this::mazoPresionado));
 		panelMazoYPila.add(botonMazo);
 
 		botonPila = new JButton("Pila");
@@ -73,14 +66,7 @@ public class Vista2D extends VistaBase {
 		botonPila.setFont(new Font("Monospaced", Font.BOLD, 14));
 		botonPila.setContentAreaFilled(false);
 		botonPila.setFocusPainted(false);
-		botonPila.addActionListener(e -> {
-			try {
-				pilaPresionada();
-			} catch (RemoteException e1) {
-				// TODO Auto-generated catch block
-				e1.printStackTrace();
-			}
-		});
+		botonPila.addActionListener(e -> ejecutarAccionRemota(this::pilaPresionada));
 		panelMazoYPila.add(botonPila);
 
 		// panel de acciones en el centro
@@ -95,29 +81,14 @@ public class Vista2D extends VistaBase {
 
 		botonAccion = new JButton("Listo para jugar");
 		botonAccion.setPreferredSize(new Dimension(120, 60));
-		botonAccion.addActionListener(e -> {
-			try {
-				botonAccionPresionado();
-			} catch (RemoteException e1) {
-				// TODO Auto-generated catch block
-				e1.printStackTrace();
-			}
-		});
+		botonAccion.addActionListener(e -> ejecutarAccionRemota(this::botonAccionPresionado));
 		panelAcciones.add(botonAccion);
 
 		JButton botonTop = new JButton("Top");
 		botonTop.setFont(new Font("SansSerif", Font.PLAIN, 10));
 		botonTop.setMargin(new Insets(2, 5, 2, 5)); // botón compacto
 		botonTop.setFocusable(false);
-		botonTop.addActionListener(e -> {
-			// aquí llamamos a MiniTopJugadores
-			try {
-				abrirTopJugadores();
-			} catch (RemoteException e1) {
-				// TODO Auto-generated catch block
-				e1.printStackTrace();
-			}
-		});
+		botonTop.addActionListener(e -> ejecutarAccionRemota(this::abrirTopJugadores));
 		panelAcciones.add(botonTop, BorderLayout.WEST);
 
 		// panel lateral con los mensajes de la partida
@@ -140,14 +111,7 @@ public class Vista2D extends VistaBase {
 			boton.setContentAreaFilled(false);
 			boton.setFocusPainted(false);
 			final int numeroBoton = i;
-			boton.addActionListener(e -> {
-				try {
-					cartaManoPresionada(numeroBoton);
-				} catch (RemoteException e1) {
-					// TODO Auto-generated catch block
-					e1.printStackTrace();
-				}
-			});
+			boton.addActionListener(e -> ejecutarAccionRemota(() -> cartaManoPresionada(numeroBoton)));
 			botonesCartasMano[i] = boton;
 			panelBotones.add(boton);
 		}
@@ -322,6 +286,11 @@ public class Vista2D extends VistaBase {
 		this.setEstadoActual(EstadoPrograma.PERDIO);
 		this.labelJugadorActual.setText("Quedaste fuera de la partida");
 		this.botonAccion.setEnabled(false);
+	}
+
+	@Override
+	protected void mostrarError(String mensaje) {
+		panelRegistro.agregar(PanelRegistro.Tipo.ERROR, "Error", html(mensaje));
 	}
 
 	public void logicaInicioAdicional() {
