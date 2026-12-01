@@ -5,6 +5,8 @@ import java.io.Serializable;
 import proyectos.poo2022.chinchon.enumerados.Evento;
 
 public class EventoConPayload implements Serializable {
+    private static final long serialVersionUID = 1L;
+
     private Evento evento;
     private int datoNumerico;
     private boolean esValidoElDatoNumerico = false;

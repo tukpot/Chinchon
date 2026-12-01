@@ -4,7 +4,9 @@ import java.io.Serializable;
 import java.util.Random;
 
 public class Jugador implements Serializable {
-	transient private static int lastGeneratedId = 0;
+	private static final long serialVersionUID = 1L;
+
+	private static int lastGeneratedId = 0;
 
 	private int id;
 

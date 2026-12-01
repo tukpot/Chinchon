@@ -64,7 +64,15 @@ public class TopJugadores {
 
 		try (ObjectInputStream flujoEntrada = new ObjectInputStream(
 				new FileInputStream(this.nombreArchivoTopJugadores))) {
-			return (List<JugadorTop>) flujoEntrada.readObject();
+			Object leido = flujoEntrada.readObject();
+			List<JugadorTop> jugadoresTop = new ArrayList<>();
+			if (leido instanceof List<?>) {
+				for (Object elemento : (List<?>) leido) {
+					if (elemento instanceof JugadorTop)
+						jugadoresTop.add((JugadorTop) elemento);
+				}
+			}
+			return jugadoresTop;
 		} catch (IOException | ClassNotFoundException excepcion) {
 			excepcion.printStackTrace();
 			return new ArrayList<>();
@@ -88,7 +96,7 @@ public class TopJugadores {
 					.append(" rondas ganadas\n");
 		}
 		if (resultado.toString().length() < 1)
-			return "El top está vacío"; // cambiar
+			return "Todavía nadie ganó una ronda.";
 		return resultado.toString();
 	}
 

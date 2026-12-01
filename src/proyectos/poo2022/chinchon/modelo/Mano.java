@@ -6,6 +6,8 @@ import java.util.List;
 import proyectos.poo2022.chinchon.utilidades.ComprobadorMano;
 
 public class Mano extends ConjuntoCartas {
+	private static final long serialVersionUID = 1L;
+
 	public static final int CARTAS_POR_MANO = 7;
 
 	public boolean esCerrable() {

@@ -3,6 +3,8 @@ package proyectos.poo2022.chinchon.modelo;
 import java.io.Serializable;
 
 public class JugadorTop implements Serializable {
+    private static final long serialVersionUID = 1L;
+
     private String nombre;
     private int rondasGanadas;
 

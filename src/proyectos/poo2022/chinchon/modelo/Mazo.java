@@ -6,6 +6,7 @@ import java.util.List;
 import proyectos.poo2022.chinchon.enumerados.Palo;
 
 public class Mazo extends PilaCartas {
+	private static final long serialVersionUID = 1L;
 
 	public Mazo() {
 		super();

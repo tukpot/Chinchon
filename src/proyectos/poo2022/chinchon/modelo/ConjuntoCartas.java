@@ -6,6 +6,8 @@ import java.util.Collections;
 import java.util.Comparator;
 
 public class ConjuntoCartas implements Serializable {
+	private static final long serialVersionUID = 1L;
+
 	private ArrayList<Carta> cartas = new ArrayList<Carta>();
 
 	public ConjuntoCartas() {
