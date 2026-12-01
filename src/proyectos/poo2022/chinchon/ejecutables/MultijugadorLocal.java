@@ -21,23 +21,19 @@ import proyectos.poo2022.chinchon.vista.vista2D.Vista2D;
  */
 public class MultijugadorLocal {
 
-	private static final String HOST = "127.0.0.1";
-	private static final int PUERTO_SERVIDOR = 8888;
-	private static final int PUERTO_PRIMER_CLIENTE = 9999;
-
 	public static void main(String[] args) throws RemoteException, RMIMVCException {
 		String[] vistas = args.length > 0 ? args : new String[] { "2d", "2d" };
 
-		System.setProperty("java.rmi.server.hostname", HOST);
+		System.setProperty("java.rmi.server.hostname", Red.HOST_LOCAL);
 
-		Servidor servidor = new Servidor(HOST, PUERTO_SERVIDOR);
+		Servidor servidor = new Servidor(Red.HOST_LOCAL, Red.PUERTO_SERVIDOR);
 		servidor.iniciar(new Juego());
-		System.out.println("Servidor RMI corriendo en: " + HOST + ":" + PUERTO_SERVIDOR);
+		System.out.println("Servidor RMI corriendo en: " + Red.HOST_LOCAL + ":" + Red.PUERTO_SERVIDOR);
 
 		for (int i = 0; i < vistas.length; i++) {
 			Controlador controlador = new Controlador();
 			IVista vista = crearVista(vistas[i], controlador);
-			Cliente cliente = new Cliente(HOST, PUERTO_PRIMER_CLIENTE - i, HOST, PUERTO_SERVIDOR);
+			Cliente cliente = new Cliente(Red.HOST_LOCAL, Red.PUERTO_CLIENTE - i, Red.HOST_LOCAL, Red.PUERTO_SERVIDOR);
 			vista.iniciar();
 			cliente.iniciar(controlador);
 		}
