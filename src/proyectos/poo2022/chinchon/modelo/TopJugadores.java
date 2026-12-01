@@ -14,14 +14,14 @@ public class TopJugadores {
 		this.listaJugadoresTop = this.cargarJugadoresDesdeArchivo();
 	}
 
-	public static TopJugadores getInstancia() {
+	public static synchronized TopJugadores getInstancia() {
 		if (instancia == null) {
 			instancia = new TopJugadores();
 		}
 		return instancia;
 	}
 
-	public void agregarJugador(Jugador jugadorNuevo) {
+	public synchronized void agregarJugador(Jugador jugadorNuevo) {
 		for (JugadorTop jugadorTop : this.listaJugadoresTop) {
 			if (jugadorTop.getNombre().equalsIgnoreCase(jugadorNuevo.getNombre())) {
 				jugadorTop.aumentarRondasGanadas();
@@ -37,8 +37,8 @@ public class TopJugadores {
 		this.guardarJugadoresEnArchivo();
 	}
 
-	public List<JugadorTop> getJugadoresTop() {
-		return this.listaJugadoresTop;
+	public synchronized List<JugadorTop> getJugadoresTop() {
+		return new ArrayList<>(this.listaJugadoresTop);
 	}
 
 	private void ordenarYLimitarLista() {
@@ -71,7 +71,7 @@ public class TopJugadores {
 		}
 	}
 
-	public String getJugadoresTopString() {
+	public synchronized String getJugadoresTopString() {
 		return formatearJugadoresTop(this.getJugadoresTop());
 	}
 

@@ -20,6 +20,23 @@ public class Jugador implements Serializable {
 		this.id = Jugador.lastGeneratedId++;
 	}
 
+	private Jugador(Jugador original) {
+		this.id = original.id;
+		this.nombre = original.nombre;
+		this.mano = Mano.arrayToMano(original.mano.getCopiaArrayList());
+		this.puntos = original.puntos;
+		this.listoParaJugar = original.listoParaJugar;
+		this.eliminado = original.eliminado;
+	}
+
+	/**
+	 * Copia independiente del jugador (con su mano), para mandarle al cliente
+	 * una foto del estado sin compartir el objeto que usa el servidor.
+	 */
+	Jugador copiar() {
+		return new Jugador(this);
+	}
+
 
 	public void tomarCartaMazo(Mazo mazoIn) {
 		this.mano.añadirCarta(mazoIn.tomarCartaTope());
