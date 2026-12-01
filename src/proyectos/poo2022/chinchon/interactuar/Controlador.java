@@ -53,10 +53,6 @@ public class Controlador implements IControladorRemoto {
 
 				break;
 
-			case ACTUALIZAR_CARTAS:
-				vista.actualizarManoYPila();
-				break;
-
 			case DESCARTAR_O_CERRAR:
 				if (this.esMiTurno()) {
 					vista.descartarOCerrar();
