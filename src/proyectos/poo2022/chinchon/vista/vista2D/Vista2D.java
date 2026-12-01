@@ -297,9 +297,9 @@ public class Vista2D extends VistaBase {
 		// no hacer nada xD
 	}
 
-	public void sesionIniciada() throws RemoteException {
-		setTitle("Chinchon 2D: " + this.getJugador().getNombre() + ": 0 puntos");
-		panelRegistro.agregar(PanelRegistro.Tipo.INFO, "¡Hola, " + html(this.getJugador().getNombre()) + "!",
+	public void sesionIniciada(String nombreJugador) {
+		setTitle("Chinchon 2D: " + nombreJugador + ": 0 puntos");
+		panelRegistro.agregar(PanelRegistro.Tipo.INFO, "¡Hola, " + html(nombreJugador) + "!",
 				"Presioná «Listo para jugar» para empezar.");
 		setVisible(true);
 	}

@@ -1,7 +1,5 @@
 package proyectos.poo2022.chinchon.vista.common;
 
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 import java.rmi.RemoteException;
 
 import javax.swing.JFrame;
@@ -19,7 +17,7 @@ public abstract class VistaBase extends JFrame implements IVista {
 
     public abstract void logicaInicioAdicional();
 
-    public abstract void sesionIniciada() throws RemoteException;
+    public abstract void sesionIniciada(String nombreJugador) throws RemoteException;
 
     /** Muestra un mensaje de error al usuario. Puede llamarse desde cualquier hilo. */
     protected abstract void mostrarError(String mensaje);
@@ -50,17 +48,25 @@ public abstract class VistaBase extends JFrame implements IVista {
         this.controlador = controlador;
         this.controlador.setVista(this);
 
-        this.vInicioSesion.onClickIniciar(new ActionListener() {
-            public void actionPerformed(ActionEvent arg0) {
-                controlador.conectarJugador(vInicioSesion.getGetNombreUsuario());
-                try {
-                    sesionIniciada();
-                    vInicioSesion.setVisible(false);
-                } catch (RemoteException e) {
-                    System.out.println("fallo al testear la conectividad");
-                }
-            }
-        });
+        this.vInicioSesion.onClickIniciar(e -> this.iniciarSesion());
+    }
+
+    private void iniciarSesion() {
+        if (this.controlador.estaConectado()) {
+            return; // por si se apretó "Iniciar" dos veces seguidas
+        }
+        String nombre = this.vInicioSesion.getGetNombreUsuario();
+        try {
+            this.controlador.conectarJugador(nombre);
+        } catch (RemoteException e) {
+            e.printStackTrace();
+            // la ventana de inicio de sesión queda abierta para reintentar
+            this.vInicioSesion.mostrarError("No se pudo conectar con el servidor. "
+                    + "Revisá que esté corriendo y volvé a intentar.");
+            return;
+        }
+        this.vInicioSesion.setVisible(false);
+        this.ejecutarAccionRemota(() -> this.sesionIniciada(nombre));
     }
 
     public final void iniciar() {

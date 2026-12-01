@@ -12,13 +12,21 @@ import proyectos.poo2022.chinchon.vista.IVista;
 
 public class Controlador implements IControladorRemoto {
 
+	/** Valor de idJugador mientras el jugador no se conectó al servidor. */
+	private static final int SIN_JUGADOR = -1;
+
 	private IVista vista;
 	private IJuego modelo;
-	private int idJugador;
+	private int idJugador = SIN_JUGADOR;
 	private boolean eliminado = false;
 
 	@Override
 	public void actualizar(IObservableRemoto arg0, Object arg1) throws RemoteException {
+		if (!this.estaConectado()) {
+			// todavía no inició sesión: los eventos no son para este cliente
+			return;
+		}
+
 
 		if (arg1 instanceof EventoConPayload) {
 			EventoConPayload eventoConPayload = (EventoConPayload) arg1;
@@ -130,12 +138,21 @@ public class Controlador implements IControladorRemoto {
 		this.vista = vista;
 	}
 
-	public void conectarJugador(String nombre) {
-		try {
-			this.idJugador = this.modelo.conectarJugador(nombre);
-		} catch (RemoteException e) {
-			e.printStackTrace();
+	/**
+	 * Registra al jugador en el servidor.
+	 *
+	 * @throws RemoteException si no hay conexión con el servidor o falló la
+	 *                         llamada; en ese caso el jugador sigue sin id.
+	 */
+	public void conectarJugador(String nombre) throws RemoteException {
+		if (this.modelo == null) {
+			throw new RemoteException("El cliente todavía no está conectado al servidor");
 		}
+		this.idJugador = this.modelo.conectarJugador(nombre);
+	}
+
+	public boolean estaConectado() {
+		return this.idJugador != SIN_JUGADOR;
 	}
 
 	public Jugador getJugadorActual() throws RemoteException {

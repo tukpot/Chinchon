@@ -8,6 +8,7 @@ import javax.swing.JLabel;
 import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
 import javax.swing.JButton;
+import javax.swing.JOptionPane;
 import java.awt.event.ActionListener;
 
 public class VentanaInicioSesion extends JFrame {
@@ -44,6 +45,10 @@ public class VentanaInicioSesion extends JFrame {
 
     public void onClickIniciar(ActionListener listener) {
         this.btnIniciar.addActionListener(listener);
+    }
+
+    public void mostrarError(String mensaje) {
+        JOptionPane.showMessageDialog(this, mensaje, "Error de conexión", JOptionPane.ERROR_MESSAGE);
     }
 
     public String getGetNombreUsuario() {

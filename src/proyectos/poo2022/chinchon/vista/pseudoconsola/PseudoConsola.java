@@ -366,8 +366,8 @@ public class PseudoConsola extends VistaBase {
 	}
 
 	@Override
-	public void sesionIniciada() throws RemoteException {
-		setTitle("Chinchon 2D: " + this.getJugador().getNombre() + ": 0 puntos");
+	public void sesionIniciada(String nombreJugador) throws RemoteException {
+		setTitle("Chinchon 2D: " + nombreJugador + ": 0 puntos");
 		setVisible(true);
 		this.mostrarMenu(false, true);
 	}
