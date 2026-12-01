@@ -19,7 +19,7 @@ public class Vista2D extends VistaBase {
 	private JButton botonPila;
 	private JButton botonMazo;
 	private JButton botonAccion;
-	private JTextArea textAreaDebug;
+	private PanelRegistro panelRegistro;
 	private JLabel labelJugadorActual;
 
 	private EstadoPrograma estadoActual = EstadoPrograma.ESPERANDO_LISTO_PARA_JUGAR;
@@ -120,23 +120,13 @@ public class Vista2D extends VistaBase {
 		});
 		panelAcciones.add(botonTop, BorderLayout.WEST);
 
-		textAreaDebug = new JTextArea();
-		textAreaDebug.setFont(new Font("Monospaced", Font.PLAIN, 12));
-		textAreaDebug.setEditable(false);
-		textAreaDebug.setLineWrap(true);
-		textAreaDebug.setWrapStyleWord(true);
-
-		JScrollPane scrollPaneDebug = new JScrollPane(textAreaDebug);
-		scrollPaneDebug.setBorder(null);
-		scrollPaneDebug.getViewport().setOpaque(false);
-
-		int debugWidth = getWidth() / 3;
-		JPanel panelDebug = new JPanel(new BorderLayout());
-		panelDebug.setBorder(new EmptyBorder(0, 0, 30, 0));
-		panelDebug.setPreferredSize(new Dimension(debugWidth, 0));
-		panelDebug.setOpaque(false);
-		panelDebug.add(scrollPaneDebug, BorderLayout.CENTER);
-		contentPane.add(panelDebug, BorderLayout.EAST);
+		// panel lateral con los mensajes de la partida
+		panelRegistro = new PanelRegistro(getWidth() / 3);
+		JPanel panelLateral = new JPanel(new BorderLayout());
+		panelLateral.setBorder(new EmptyBorder(0, 0, 30, 0));
+		panelLateral.setOpaque(false);
+		panelLateral.add(panelRegistro, BorderLayout.CENTER);
+		contentPane.add(panelLateral, BorderLayout.EAST);
 
 		// Panel de botones de las cartas de la mano en la parte inferior
 		JPanel panelBotones = new JPanel(new GridLayout(1, 8, 2, 0));
@@ -173,7 +163,6 @@ public class Vista2D extends VistaBase {
 			Carta cartaMano = mano.getCarta(i + 1);
 			this.dibujarCarta(boton, cartaMano);
 		}
-		printDebug("estado programa: " + this.estadoActual);
 		if (this.estadoActual != EstadoPrograma.ESPERANDO_LISTO_PARA_JUGAR) {
 			this.botonAccion.setText("Cerrar Ronda");
 		}
@@ -188,16 +177,26 @@ public class Vista2D extends VistaBase {
 	public void bloquear() throws RemoteException {
 		this.setEstadoActual(EstadoPrograma.ESPERANDO_TURNO);
 		this.labelJugadorActual.setText("Es turno del jugador: " + this.getJugadorActual().getNombre());
-		printDebug("Es turno del jugador: " + this.getJugadorActual().getNombre());
+		panelRegistro.agregar(PanelRegistro.Tipo.ESPERA,
+				"Turno de " + html(this.getJugadorActual().getNombre()), "Esperando su jugada...");
 	}
 
 	public void mostrarPuntos() throws RemoteException {
-		this.printDebug("El jugador [" + this.getJugadorActual().getNombre() + "] ha cerrado la ronda.");
-		Jugador[] jugadores = this.getJugadores();
-		for (Jugador jugador : jugadores) {
-			this.printDebug("Jugador : [" + jugador.getNombre() + "]");
-			this.printDebug("Puntos: " + jugador.getPuntos());
+		panelRegistro.agregar(PanelRegistro.Tipo.PUNTOS,
+				html(this.getJugadorActual().getNombre()) + " cerró la ronda", tablaPuntos());
+	}
+
+	private String tablaPuntos() throws RemoteException {
+		StringBuilder tabla = new StringBuilder("<table cellpadding='1' cellspacing='0'>");
+		for (Jugador jugador : this.getJugadores()) {
+			tabla.append("<tr><td>").append(html(jugador.getNombre())).append("</td>")
+					.append("<td align='right'>&nbsp;&nbsp;<b>").append(jugador.getPuntos()).append("</b> pts</td></tr>");
 		}
+		return tabla.append("</table>").toString();
+	}
+
+	private static String html(String texto) {
+		return texto.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
 	}
 
 	private void cartaManoPresionada(int numeroCarta) throws RemoteException {
@@ -222,15 +221,6 @@ public class Vista2D extends VistaBase {
 				break;
 
 		}
-	}
-
-	// Método para actualizar el área de texto de debug
-	private void printDebug(String mensaje) {
-		textAreaDebug.setText(textAreaDebug.getText() + mensaje + "\n");
-	}
-
-	private void clearDebug() {
-		textAreaDebug.setText("");
 	}
 
 	private JButton getBotonCarta(int indice) {
@@ -265,7 +255,7 @@ public class Vista2D extends VistaBase {
 			boton.setText("");
 			boton.setIcon(new ImageIcon(imagenEscalada));
 		} else {
-			printDebug("No se encontró la imagen: " + nombreArchivo);
+			System.err.println("No se encontró la imagen: " + nombreArchivo);
 			boton.setText("X");
 		}
 	}
@@ -288,31 +278,31 @@ public class Vista2D extends VistaBase {
 
 	@Override
 	public void tomarDeMazoOPila() {
-		printDebug("TU TURNO");
+		panelRegistro.agregar(PanelRegistro.Tipo.TU_TURNO, "¡Es tu turno!",
+				"Tomá una carta del mazo o de la pila.");
 		this.labelJugadorActual.setText("¡ES TU TURNO!");
 		this.setEstadoActual(EstadoPrograma.ELIGIENDO_MAZO_O_PILA);
 	}
 
 	@Override
 	public void descartarOCerrar() {
-		clearDebug();
-		printDebug("Seleccione la carta que desea descartar o presione el botón para cerrar la ronda");
+		panelRegistro.agregar(PanelRegistro.Tipo.TU_TURNO, "Descartá una carta",
+				"Hacé clic en una carta de tu mano para descartarla, o cerrá la ronda si tu mano lo permite.");
 
 		this.setEstadoActual(EstadoPrograma.DESCARTAR_O_CERRAR);
 	}
 
 	@Override
 	public void ganar() throws RemoteException {
-		this.clearDebug();
-		this.printDebug("¡GANASTE!");
-		this.printDebug("Estos son los puntajes finales:");
-		this.mostrarPuntos();
+		panelRegistro.agregar(PanelRegistro.Tipo.VICTORIA, "¡Ganaste la partida!",
+				"Puntajes finales:" + tablaPuntos());
 		this.setEstadoActual(EstadoPrograma.GANO);
 	}
 
 	@Override
 	public void perder() {
-		this.printDebug("¡PERDISTE!");
+		panelRegistro.agregar(PanelRegistro.Tipo.DERROTA, "Perdiste la partida",
+				"Llegaste a 100 puntos y quedaste fuera. ¡Suerte la próxima!");
 		this.setEstadoActual(EstadoPrograma.PERDIO);
 	}
 
@@ -322,6 +312,8 @@ public class Vista2D extends VistaBase {
 
 	public void sesionIniciada() throws RemoteException {
 		setTitle("Chinchon 2D: " + this.getJugador().getNombre() + ": 0 puntos");
+		panelRegistro.agregar(PanelRegistro.Tipo.INFO, "¡Hola, " + html(this.getJugador().getNombre()) + "!",
+				"Presioná «Listo para jugar» para empezar.");
 		setVisible(true);
 	}
 
@@ -329,6 +321,8 @@ public class Vista2D extends VistaBase {
 		this.setEstadoActual(EstadoPrograma.ESPERANDO_LISTO_PARA_JUGAR);
 		this.botonAccion.setText("Listo para jugar");
 		this.botonAccion.setEnabled(true);
+		panelRegistro.agregar(PanelRegistro.Tipo.INFO, "Nueva ronda",
+				"Presioná «Listo para jugar» cuando estés listo.");
 	}
 
 	public void abrirTopJugadores() throws RemoteException {
