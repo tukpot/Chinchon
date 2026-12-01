@@ -28,7 +28,6 @@ public class Controlador implements IControladorRemoto {
 			return;
 		}
 
-
 		if (arg1 instanceof EventoConPayload) {
 			EventoConPayload eventoConPayload = (EventoConPayload) arg1;
 			this.manejarEventoConPayload(eventoConPayload);
@@ -36,7 +35,7 @@ public class Controlador implements IControladorRemoto {
 		}
 
 		if (this.eliminado) {
-			// un jugador eliminado ya no existe en el servidor: no hay mano que mostrar
+			// un jugador eliminado no juega hasta la próxima partida: no hay mano que mostrar
 			return;
 		}
 
@@ -170,7 +169,6 @@ public class Controlador implements IControladorRemoto {
 
 	public Jugador[] getJugadores() throws RemoteException {
 		return this.modelo.getJugadores();
-
 	}
 
 	public Jugador getJugador() throws RemoteException {
@@ -192,7 +190,6 @@ public class Controlador implements IControladorRemoto {
 
 	public void terminarRonda() throws RemoteException {
 		this.modelo.terminarRonda(this.idJugador);
-
 	}
 
 	public int getCantidadJugadores() throws RemoteException {
