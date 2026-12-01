@@ -38,7 +38,7 @@ public class Juego extends ObservableRemoto implements IJuego {
 
 	public void tomarTopeMazo(int jugadorQueToma) throws RemoteException {
 		Jugador jugador = this.getJugador(jugadorQueToma);
-		if (jugador != this.getJugadorActual())
+		if (jugador == null || jugador != this.getJugadorActual())
 			return;
 
 		this.ronda.tomarTopeMazo(jugador);
@@ -47,7 +47,7 @@ public class Juego extends ObservableRemoto implements IJuego {
 
 	public void tomarTopePilaDescarte(int jugadorQueToma) throws RemoteException {
 		Jugador jugador = this.getJugador(jugadorQueToma);
-		if (jugador != this.getJugadorActual())
+		if (jugador == null || jugador != this.getJugadorActual())
 			return;
 
 		this.ronda.tomarTopePilaDescarte(jugador);
@@ -56,7 +56,7 @@ public class Juego extends ObservableRemoto implements IJuego {
 
 	public void descartar(int cartaElegida, int jugadorQueDescarta) throws RemoteException {
 		Jugador jugador = this.getJugador(jugadorQueDescarta);
-		if (jugador != this.getJugadorActual())
+		if (jugador == null || jugador != this.getJugadorActual())
 			return;
 
 		this.ronda.descartar(cartaElegida, jugador);
@@ -80,10 +80,14 @@ public class Juego extends ObservableRemoto implements IJuego {
 	}
 
 	public Jugador getJugadorActual() {
+		if (this.ronda == null)
+			return null;
 		return this.ronda.getJugadorActual();
 	}
 
 	public Carta getTopePila() {
+		if (this.ronda == null)
+			return null;
 		return this.ronda.getTopePila();
 	}
 
@@ -121,10 +125,10 @@ public class Juego extends ObservableRemoto implements IJuego {
 
 	public void terminarRonda(int idJugadorQueCierra) throws RemoteException {
 		Jugador jugadorQueCierra = this.getJugador(idJugadorQueCierra);
-		if (!jugadorQueCierra.getMano().esCerrable())
+		if (jugadorQueCierra == null || jugadorQueCierra != this.getJugadorActual())
 			return;
 
-		if (jugadorQueCierra != this.getJugadorActual())
+		if (!jugadorQueCierra.getMano().esCerrable())
 			return;
 
 		TopJugadores.getInstancia().agregarJugador(jugadorQueCierra);
