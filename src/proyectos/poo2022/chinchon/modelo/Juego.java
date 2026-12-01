@@ -33,41 +33,32 @@ public class Juego extends ObservableRemoto implements IJuego {
 
 	public void tomarTopeMazo(int jugadorQueToma) throws RemoteException {
 		Jugador jugador = this.getJugador(jugadorQueToma);
-		if (jugador == null || jugador != this.getJugadorActual())
+		if (this.ronda == null || jugador == null || !this.ronda.tomarTopeMazo(jugador))
 			return;
 
-		if (!this.ronda.tomarTopeMazo(jugador))
-			return;
 		this.notificarObservadores(Evento.DESCARTAR_O_CERRAR);
 	}
 
 	public void tomarTopePilaDescarte(int jugadorQueToma) throws RemoteException {
 		Jugador jugador = this.getJugador(jugadorQueToma);
-		if (jugador == null || jugador != this.getJugadorActual())
+		if (this.ronda == null || jugador == null || !this.ronda.tomarTopePilaDescarte(jugador))
 			return;
 
-		this.ronda.tomarTopePilaDescarte(jugador);
 		this.notificarObservadores(Evento.DESCARTAR_O_CERRAR);
 	}
 
 	public void descartar(int cartaElegida, int jugadorQueDescarta) throws RemoteException {
 		Jugador jugador = this.getJugador(jugadorQueDescarta);
-		if (jugador == null || jugador != this.getJugadorActual())
+		if (this.ronda == null || jugador == null || !this.ronda.descartar(cartaElegida, jugador))
 			return;
 
-		this.ronda.descartar(cartaElegida, jugador);
-		this.siguienteTurno();
-	}
-
-	public void nuevaRonda() throws RemoteException {
-		ArrayList<Jugador> listaJugadores = new ArrayList<>(jugadores.values());
-		int numeroJugadorMano = (int) (Math.random() * listaJugadores.size());
-		this.ronda = new Ronda(numeroJugadorMano, listaJugadores);
 		this.notificarObservadores(Evento.NUEVO_TURNO);
 	}
 
-	public void siguienteTurno() throws RemoteException {
-		this.ronda.siguienteTurno();
+	private void nuevaRonda() throws RemoteException {
+		ArrayList<Jugador> listaJugadores = new ArrayList<>(jugadores.values());
+		int numeroJugadorMano = (int) (Math.random() * listaJugadores.size());
+		this.ronda = new Ronda(numeroJugadorMano, listaJugadores);
 		this.notificarObservadores(Evento.NUEVO_TURNO);
 	}
 
@@ -118,14 +109,10 @@ public class Juego extends ObservableRemoto implements IJuego {
 
 	public void terminarRonda(int idJugadorQueCierra) throws RemoteException {
 		Jugador jugadorQueCierra = this.getJugador(idJugadorQueCierra);
-		if (jugadorQueCierra == null || jugadorQueCierra != this.getJugadorActual())
-			return;
-
-		if (!jugadorQueCierra.getMano().esCerrable())
+		if (this.ronda == null || jugadorQueCierra == null || !this.ronda.cerrarMano(jugadorQueCierra))
 			return;
 
 		TopJugadores.getInstancia().agregarJugador(jugadorQueCierra);
-		this.ronda.cerrarMano(jugadorQueCierra);
 		if (jugadorQueCierra.getMano().esChinchon()) {
 			declararGanador(jugadorQueCierra);
 			return;
