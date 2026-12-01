@@ -121,10 +121,11 @@ public class Vista2D extends VistaBase {
 
 	@Override
 	public void actualizarManoYPila() throws RemoteException {
-		Mano mano = this.getMano();
-		if (mano == null) {
+		Jugador jugador = this.getJugador();
+		if (jugador == null) {
 			return;
 		}
+		Mano mano = jugador.getMano();
 		for (int i = 0; i <= 7; i++) {
 			JButton boton = this.getBotonCarta(i);
 			Carta cartaMano = mano.getCarta(i + 1);
@@ -133,12 +134,12 @@ public class Vista2D extends VistaBase {
 		if (this.estadoActual != EstadoPrograma.ESPERANDO_LISTO_PARA_JUGAR) {
 			this.botonAccion.setText("Cerrar Ronda");
 		}
-		boolean habilitarBoton = (this.getMano().esCerrable() && this.estadoActual == EstadoPrograma.DESCARTAR_O_CERRAR)
+		boolean habilitarBoton = (mano.esCerrable() && this.estadoActual == EstadoPrograma.DESCARTAR_O_CERRAR)
 				|| this.estadoActual == EstadoPrograma.ESPERANDO_LISTO_PARA_JUGAR;
 		this.botonAccion.setEnabled(habilitarBoton);
 		this.dibujarCarta(this.botonPila, this.getTopePila());
 		this.dibujarCarta(this.botonMazo, null);
-		setTitle("Chinchon 2D: " + this.getJugador().getNombre() + ": " + this.getJugador().getPuntos() + " puntos");
+		setTitle("Chinchon 2D: " + jugador.getNombre() + ": " + jugador.getPuntos() + " puntos");
 	}
 
 	public void bloquear() throws RemoteException {

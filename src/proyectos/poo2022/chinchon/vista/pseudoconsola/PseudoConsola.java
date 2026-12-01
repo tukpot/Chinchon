@@ -336,9 +336,8 @@ public class PseudoConsola extends VistaBase {
 			this.tomarTopePilaDescarte();
 		} else {
 			this.mostrarMenu(true, true);
-
 		}
-		this.mostrarManoYPila();
+		// la mano y la pila se refrescan con el evento que manda el servidor
 	}
 
 	@Override
