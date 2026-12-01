@@ -100,8 +100,12 @@ public class Controlador implements IControladorRemoto {
 				if (idGanador == this.idJugador) {
 					vista.ganar();
 				} else {
-					// avisar quién ganó
+					vista.jugadorGano(this.getNombreDelEvento(eventoConPayload));
 				}
+				// el servidor reinicia la partida: todos, incluso los eliminados,
+				// vuelven a esperar que los jugadores estén listos
+				this.eliminado = false;
+				vista.esperarNuevaPartida();
 				return;
 
 			case PERDISTE:
@@ -110,11 +114,23 @@ public class Controlador implements IControladorRemoto {
 					this.eliminado = true;
 					vista.perder();
 				} else {
-					// avisar quién perdió
+					vista.jugadorPerdio(this.getNombreDelEvento(eventoConPayload));
 				}
 				return;
 		}
 
+	}
+
+	/**
+	 * Nombre del jugador al que se refiere un evento de GANASTE o PERDISTE. El
+	 * servidor puede mandarlo en el payload; si no, se lo pide por el id.
+	 */
+	private String getNombreDelEvento(EventoConPayload eventoConPayload) throws RemoteException {
+		if (eventoConPayload.getObjetoPayload() instanceof String) {
+			return (String) eventoConPayload.getObjetoPayload();
+		}
+		Jugador jugador = this.modelo.getJugador(eventoConPayload.getDatoNumerico());
+		return jugador == null ? "Un jugador" : jugador.getNombre();
 	}
 
 	@Override

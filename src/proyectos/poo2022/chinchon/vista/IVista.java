@@ -22,6 +22,15 @@ public interface IVista {
 
     void ganar() throws RemoteException;
 
+	/** Avisa que otro jugador ganó la partida. */
+	void jugadorGano(String nombre) throws RemoteException;
+
+	/** Avisa que otro jugador llegó a 100 puntos y quedó fuera. */
+	void jugadorPerdio(String nombre) throws RemoteException;
+
 	void esperarNuevaRonda() throws RemoteException;
+
+	/** Terminó la partida: hay que volver a confirmar "listo" para jugar otra. */
+	void esperarNuevaPartida() throws RemoteException;
 
 }

@@ -304,6 +304,18 @@ public class Vista2D extends VistaBase {
 	}
 
 	@Override
+	public void jugadorGano(String nombre) throws RemoteException {
+		panelRegistro.agregar(PanelRegistro.Tipo.INFO, html(nombre) + " ganó la partida",
+				"Puntajes finales:" + tablaPuntos());
+	}
+
+	@Override
+	public void jugadorPerdio(String nombre) {
+		panelRegistro.agregar(PanelRegistro.Tipo.INFO, html(nombre) + " quedó fuera",
+				"Llegó a 100 puntos y ya no juega esta partida.");
+	}
+
+	@Override
 	public void perder() {
 		panelRegistro.agregar(PanelRegistro.Tipo.DERROTA, "Perdiste la partida",
 				"Llegaste a 100 puntos y quedaste fuera. ¡Suerte la próxima!");
@@ -329,6 +341,16 @@ public class Vista2D extends VistaBase {
 		this.botonAccion.setEnabled(true);
 		panelRegistro.agregar(PanelRegistro.Tipo.INFO, "Nueva ronda",
 				"Presioná «Listo para jugar» cuando estés listo.");
+	}
+
+	@Override
+	public void esperarNuevaPartida() {
+		this.setEstadoActual(EstadoPrograma.ESPERANDO_LISTO_PARA_JUGAR);
+		this.labelJugadorActual.setText("Esperando nueva partida");
+		this.botonAccion.setText("Listo para jugar");
+		this.botonAccion.setEnabled(true);
+		panelRegistro.agregar(PanelRegistro.Tipo.INFO, "Nueva partida",
+				"Presioná «Listo para jugar» para jugar otra.");
 	}
 
 	public void abrirTopJugadores() throws RemoteException {

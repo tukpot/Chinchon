@@ -122,6 +122,16 @@ public class PseudoConsola extends VistaBase {
 		this.mostrarMenu(false, true);
 	}
 
+	@Override
+	public void jugadorGano(String nombre) {
+		this.println("El jugador [" + nombre + "] ganó la partida.");
+	}
+
+	@Override
+	public void jugadorPerdio(String nombre) {
+		this.println("El jugador [" + nombre + "] llegó a 100 puntos y quedó fuera.");
+	}
+
 	private void setEstadoActual(EstadoPrograma nuevoEstado) {
 		this.estadoActual = nuevoEstado;
 	}
@@ -345,6 +355,13 @@ public class PseudoConsola extends VistaBase {
 		this.setEstadoActual(EstadoPrograma.ESPERANDO_LISTO_PARA_JUGAR);
 		// this.botonAccion.setText("Listo para jugar");
 		this.mostrarMenu(false, true);
+	}
+
+	@Override
+	public void esperarNuevaPartida() throws RemoteException {
+		this.setEstadoActual(EstadoPrograma.ESPERANDO_LISTO_PARA_JUGAR);
+		this.println("La partida terminó.");
+		this.mostrarMenu(false, false);
 	}
 
 	@Override
