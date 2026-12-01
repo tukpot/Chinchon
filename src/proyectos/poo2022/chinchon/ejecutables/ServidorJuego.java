@@ -10,10 +10,6 @@ public class ServidorJuego {
 
 	public static void main(String[] args) {
 		String ipLocal = Red.obtenerIPLocal();
-		if (ipLocal == null) {
-			System.err.println("No se pudo determinar la IP local. Abortando.");
-			return;
-		}
 
 		// Escucha en todas las interfaces, pero los stubs que reciben los clientes
 		// apuntan a la IP local

@@ -21,12 +21,6 @@ final class IniciadorCliente {
 	}
 
 	static void iniciar(Function<Controlador, IVista> crearVista) {
-		String ipCliente = Red.obtenerIPLocal();
-		if (ipCliente == null) {
-			System.err.println("No se pudo determinar la IP local del cliente. Abortando.");
-			return;
-		}
-
 		Integer puerto = pedirPuerto();
 		if (puerto == null)
 			System.exit(0);
@@ -36,6 +30,7 @@ final class IniciadorCliente {
 			System.exit(0);
 
 		// El servidor le habla al cliente por callbacks: tiene que poder llegar a esta IP
+		String ipCliente = Red.obtenerIPLocal();
 		System.setProperty("java.rmi.server.hostname", ipCliente);
 
 		Controlador controlador = new Controlador();
