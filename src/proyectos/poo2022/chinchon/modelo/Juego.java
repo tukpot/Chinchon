@@ -112,13 +112,14 @@ public class Juego extends ObservableRemoto implements IJuego {
 	}
 
 	private void eliminarPerdedor(Jugador perdedor) throws RemoteException {
-		EventoConPayload eventoPerder = new EventoConPayload(Evento.PERDISTE, perdedor.getId());
+		EventoConPayload eventoPerder = new EventoConPayload(Evento.PERDISTE, perdedor.getId(),
+				perdedor.getNombre());
 		this.notificarObservadores(eventoPerder);
 		this.jugadores.remove(perdedor.getId());
 	}
 
 	private void declararGanador(Jugador ganador) throws RemoteException {
-		EventoConPayload eventoGanar = new EventoConPayload(Evento.GANASTE, ganador.getId());
+		EventoConPayload eventoGanar = new EventoConPayload(Evento.GANASTE, ganador.getId(), ganador.getNombre());
 		this.notificarObservadores(eventoGanar);
 		// guardar jugador en el top de ganadores
 	}
